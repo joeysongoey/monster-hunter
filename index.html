@@ -40,7 +40,7 @@ p{margin:6px 0;color:#d5e6d2;line-height:1.4}
 .buy{min-width:84px;padding:10px 8px;border:0;border-radius:10px;font-weight:800;font-size:15px;background:linear-gradient(#7fd4ff,#3a9be0);color:#08243a;cursor:pointer}
 .buy:disabled{background:#3a4a3a;color:#8fa08c;cursor:default}
 .dcard{border-width:3px}
-.dcard.easy{border-color:#5fd36a}.dcard.normal{border-color:#ffd75e}.dcard.hard{border-color:#ff5a5a}
+.dcard.easy{border-color:#5fd36a}.dcard.normal{border-color:#ffd75e}.dcard.hard{border-color:#ff5a5a}.dcard.extreme{border-color:#c04cff;background:#2a1636;box-shadow:0 0 18px rgba(192,76,255,.35)}.dcard.locked{border-style:dashed;border-color:#555;background:#1a1a1a;color:#888;cursor:default}
 .warn{color:#ff9a7a;font-weight:700}
 details.ctrl summary{cursor:pointer;font-weight:700;color:#ffd75e}
 #saved{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(0,0,0,.6);color:#9fffa0;
@@ -181,9 +181,10 @@ const MCOST=[25,60,120,200,300],MMAX=5;
 const DIFF={
   easy:{n:'Easy',ic:'🌱',mon:0.75,boss:0.5,gem:1,rec:0,d:'Monsters have 25% less health. The Necromancer has 50% less health.'},
   normal:{n:'Normal',ic:'⚔️',mon:1,boss:1,gem:1,rec:5,d:'The standard hunt.'},
-  hard:{n:'Hard',ic:'💀',mon:1.5,boss:1.75,gem:2,rec:15,d:'Monsters have 50% more health. The Necromancer has 75% more health. Gems are worth double.'}
+  hard:{n:'Hard',ic:'💀',mon:1.5,boss:1.75,gem:2,rec:15,d:'Monsters have 50% more health. The Necromancer has 75% more health. Gems are worth double.'},
+  extreme:{n:'Extreme',ic:'☠️',mon:2,boss:2,gem:3,rec:25,berry:0.25,d:'SECRET MODE. Every monster and the Necromancer have 100% more health. Red berries heal only ¼ heart. Gems are worth triple.'}
 };
-let SAVE={gems:0,total:0,mastery:{},best:{easy:0,normal:0,hard:0},run:null};
+let SAVE={gems:0,total:0,mastery:{},best:{easy:0,normal:0,hard:0,extreme:0},extreme:false,run:null};
 let saveOK=true;
 try{const raw=localStorage.getItem(SAVE_KEY);if(raw){const d=JSON.parse(raw);if(d&&typeof d==='object')SAVE=Object.assign(SAVE,d);}
   const old=+localStorage.getItem('mh_best')||0;if(old>(SAVE.best.normal||0))SAVE.best.normal=old;}catch(e){saveOK=false;}
@@ -196,7 +197,7 @@ const mlv=id=>SAVE.mastery[id]|0;
 const masteryTotal=()=>MASTERY.reduce((a,m)=>a+mlv(m.id),0);
 let diff='normal',runGems=0,best=0;
 const bestM=document.getElementById('bestM');
-function showBest(){const b=SAVE.best;bestM.textContent=(b.easy||b.normal||b.hard)?('Best scores — Easy '+b.easy+' · Normal '+b.normal+' · Hard '+b.hard):'';}
+function showBest(){const b=SAVE.best;bestM.textContent=(b.easy||b.normal||b.hard)?('Best scores — Easy '+b.easy+' · Normal '+b.normal+' · Hard '+b.hard+(SAVE.extreme?' · Extreme '+b.extreme:'')):'';}
 showBest();
 
 // ---------- audio ----------
@@ -261,6 +262,8 @@ function newGame(d,snap){
 }
 function startWave(n){
   wave=n;clearing=false;banner=(n%5===0)?'⚠ WAVE '+n+' – THE NECROMANCER ⚠':'WAVE '+n;bannerT=2.2;
+  if(diff==='hard'&&n>=11&&!SAVE.extreme){SAVE.extreme=true;save(true);banner='🔓 SECRET MODE UNLOCKED: EXTREME';bannerT=4;
+    try{burst(P.x,P.y,'#c04cff',40,360,6);}catch(e){}setTimeout(()=>{sfx(523,0.15,'triangle',0.05);},0);sfx(784,0.3,'triangle',0.05,400);}
   queue=[];
   if(n%5===0){queue.push('boss');for(let i=0;i<2+n/5;i++)queue.push('slime');}
   const count=3+n*2;
@@ -360,10 +363,14 @@ function refreshHome(){
 }
 function refreshDiff(){
   const box=$('dcards');box.innerHTML='';const mt=masteryTotal();
-  for(const k of ['easy','normal','hard']){const D=DIFF[k],b=document.createElement('button');b.className='card dcard '+k;
+  for(const k of ['easy','normal','hard','extreme']){
+    if(k==='extreme'&&!SAVE.extreme){const b=document.createElement('button');b.className='card dcard locked';
+      b.innerHTML='<div class="ic">🔒</div><div><b style="color:#999">???</b>A secret mode is hidden here.<br><span class="small">Get past wave 10 on Hard to unlock it.</span></div>';
+      b.onclick=()=>{audioOn();sfx(140,0.12,'square',0.03);};box.appendChild(b);continue;}
+    const D=DIFF[k],b=document.createElement('button');b.className='card dcard '+k;
     const low=mt<D.rec;
     b.innerHTML='<div class="ic">'+D.ic+'</div><div><b>'+D.n+'</b>'+D.d+
-      (D.rec?'<br><span class="'+(low?'warn':'small')+'">'+(k==='hard'?'High mastery recommended: ':'Recommended: ')+'Mastery '+D.rec+'+'+(low?' (you have '+mt+')':' ✓')+'</span>':'')+
+      (D.rec?'<br><span class="'+(low?'warn':'small')+'">'+(k==='hard'||k==='extreme'?'High mastery recommended: ':'Recommended: ')+'Mastery '+D.rec+'+'+(low?' (you have '+mt+')':' ✓')+'</span>':'')+
       (SAVE.best[k]?'<br><span class="small">Best: '+SAVE.best[k]+'</span>':'')+'</div>';
     b.onclick=()=>{SAVE.run=null;startRun(k);};box.appendChild(b);}
   $('diffNote').textContent=SAVE.run?'Starting a new hunt replaces your saved hunt (Wave '+SAVE.run.wave+').':'';
@@ -655,7 +662,8 @@ function update(dt){
       else if(p.type==='gold'){if(p.delay>0)continue;score+=10;P.haste=5;ftext(P.x,P.y-30,'⚡ FAST ATTACKS!','#ffe45a');
         burst(P.x,P.y,'#ffe45a',16,200,4);sfx(990,0.25,'triangle',0.05,600);}
       else if(p.type==='berry'){if(p.delay>0)continue;score+=10;
-        if(P.hp<P.max){P.hp++;ftext(P.x,P.y-30,'+1 ❤ 🍒','#ff8aa0');}else ftext(P.x,P.y-30,'+10 🍒','#ff8aa0');
+        const bh=DIFF[diff].berry||1;
+        if(P.hp<P.max){P.hp=Math.min(P.max,P.hp+bh);ftext(P.x,P.y-30,(bh<1?'+¼':'+1')+' ❤ 🍒','#ff8aa0');}else ftext(P.x,P.y-30,'+10 🍒','#ff8aa0');
         sfx(740,0.15,'triangle',0.05,400);}
       else{P.hp=Math.min(P.max,P.hp+1);ftext(P.x,P.y-30,'+1 ❤','#ff8a8a');sfx(660,0.2,'triangle',0.05,300);}
       pickups.splice(i,1);}
@@ -933,7 +941,9 @@ function drawHUD(L,R,T,B){
   const top=Math.max(10,parseInt(getComputedStyle(document.documentElement).getPropertyValue('--sat'))||10);
   // hearts
   ctx.font='22px sans-serif';ctx.textAlign='left';ctx.textBaseline='top';
-  for(let i=0;i<P.max;i++){ctx.globalAlpha=i<P.hp?1:0.25;ctx.fillText(i<P.hp?'❤️':'🖤',12+(i%8)*26,top+Math.floor(i/8)*26);}
+  for(let i=0;i<P.max;i++){const hx=12+(i%8)*26,hy=top+Math.floor(i/8)*26,fill=Math.max(0,Math.min(1,P.hp-i));
+    if(fill<1){ctx.globalAlpha=0.25;ctx.fillText('🖤',hx,hy);}
+    if(fill>0){ctx.globalAlpha=1;ctx.save();ctx.beginPath();ctx.rect(hx-2,hy-4,2+26*fill,32);ctx.clip();ctx.fillText('❤️',hx,hy);ctx.restore();}}
   ctx.globalAlpha=1;
   // score/wave
   ctx.textAlign='right';ctx.font='bold 20px system-ui,sans-serif';ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.6)';
