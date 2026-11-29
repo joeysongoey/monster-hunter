@@ -24,6 +24,28 @@ p{margin:6px 0;color:#d5e6d2;line-height:1.4}
 .card .ic{font-size:34px;width:44px;text-align:center}
 .card b{display:block;font-size:18px;color:#ffd75e}
 .ctrl{background:rgba(255,255,255,.06);border-radius:12px;padding:10px 12px;margin:14px 0;font-size:14px;color:#cfe0cc;text-align:left}
+
+.btn.alt{background:linear-gradient(#7fd4ff,#3a9be0);color:#08243a;box-shadow:0 5px 0 #1d5f8f}
+.btn.alt:active{box-shadow:0 2px 0 #1d5f8f}
+.btn.ghost{background:rgba(255,255,255,.08);color:#e6f2e2;box-shadow:none;border:2px solid rgba(255,255,255,.25);font-size:17px;padding:12px}
+.stat{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:10px 0 6px}
+.chip{background:rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.15);border-radius:999px;padding:6px 14px;font-size:17px}
+.chip b{color:#ffd75e}
+.scroll{max-height:min(62vh,520px);overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding-right:2px}
+.mrow{display:flex;align-items:center;gap:12px;background:#1d3320;border:2px solid #4f7a4a;border-radius:14px;padding:10px 12px;margin:8px 0;text-align:left}
+.mrow .ic{font-size:30px;width:38px;text-align:center}
+.mrow .tx{flex:1;font-size:14px;color:#cfe0cc}
+.mrow .tx b{display:block;font-size:16px;color:#ffd75e}
+.pips{letter-spacing:2px;color:#ffd75e;font-size:12px}
+.buy{min-width:84px;padding:10px 8px;border:0;border-radius:10px;font-weight:800;font-size:15px;background:linear-gradient(#7fd4ff,#3a9be0);color:#08243a;cursor:pointer}
+.buy:disabled{background:#3a4a3a;color:#8fa08c;cursor:default}
+.dcard{border-width:3px}
+.dcard.easy{border-color:#5fd36a}.dcard.normal{border-color:#ffd75e}.dcard.hard{border-color:#ff5a5a}
+.warn{color:#ff9a7a;font-weight:700}
+details.ctrl summary{cursor:pointer;font-weight:700;color:#ffd75e}
+#saved{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(0,0,0,.6);color:#9fffa0;
+  padding:6px 14px;border-radius:999px;font-size:14px;z-index:20;opacity:0;transition:opacity .4s;pointer-events:none}
+#saved.on{opacity:1}
 #pad{position:fixed;right:calc(16px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));width:210px;height:200px;z-index:5;display:none}
 #pad.show{display:block}
 .tb{position:absolute;border-radius:50%;border:3px solid rgba(255,255,255,.55);background:rgba(20,30,20,.45);color:#fff;
@@ -51,13 +73,36 @@ p{margin:6px 0;color:#d5e6d2;line-height:1.4}
   <div class="tb" id="bSlash">⚔️<span>SLASH</span></div>
 </div>
 <button id="pauseB">❚❚</button>
+<div id="saved">💾 Saved</div>
 
 <div class="ov show" id="menu"><div class="panel">
   <h1>MONSTER HUNT</h1>
-  <p>Slimes, bats, spitters and ogres have overrun the forest. Hunt them down, survive the waves, and defeat the Necromancer every 5th wave. Hit the big berry trees with your sword: red berries heal, golden berries make you attack twice as fast for 5 seconds.</p>
-  <div class="ctrl" id="ctrlText"></div>
-  <button class="btn" id="playB">▶ START HUNT</button>
+  <div class="stat"><span class="chip">💎 <b id="hGems">0</b> gems</span><span class="chip">⭐ Mastery <b id="hMast">0</b></span></div>
+  <button class="btn" id="contB" style="display:none"></button>
+  <button class="btn" id="playB">⚔️ NEW HUNT</button>
+  <button class="btn alt" id="shopB">⭐ MASTERY</button>
+  <details class="ctrl"><summary>How to play</summary>
+    <p>Slimes, bats, spitters and ogres have overrun the forest. Hunt them down, survive the waves, and defeat the Necromancer every 5th wave. Hit the big berry trees with your sword: red berries heal, golden berries make you attack twice as fast for 5 seconds.</p>
+    <p>Collect 💎 gems while you hunt and spend them on permanent Mastery upgrades.</p>
+    <div id="ctrlText"></div>
+  </details>
   <p class="small" id="bestM"></p>
+  <p class="small">💾 Your gems, mastery and hunt save automatically.</p>
+</div></div>
+
+<div class="ov" id="diff"><div class="panel">
+  <h2>Choose difficulty</h2>
+  <div id="dcards"></div>
+  <p class="small" id="diffNote"></p>
+  <button class="btn ghost" id="diffBack">← Back</button>
+</div></div>
+
+<div class="ov" id="shop"><div class="panel">
+  <h2>⭐ Mastery</h2>
+  <div class="stat"><span class="chip">💎 <b id="sGems">0</b> gems</span><span class="chip">⭐ Mastery <b id="sMast">0</b></span></div>
+  <p class="small">Permanent upgrades that stay with you on every hunt.</p>
+  <div class="scroll" id="mrows"></div>
+  <button class="btn ghost" id="shopBack">← Back</button>
 </div></div>
 
 <div class="ov" id="up"><div class="panel">
@@ -70,11 +115,15 @@ p{margin:6px 0;color:#d5e6d2;line-height:1.4}
   <h2>You were defeated</h2>
   <p id="overStats"></p>
   <button class="btn" id="againB">↻ HUNT AGAIN</button>
+  <button class="btn alt" id="overShopB">⭐ SPEND GEMS</button>
+  <button class="btn ghost" id="overHomeB">🏠 Home</button>
 </div></div>
 
 <div class="ov" id="paused"><div class="panel">
   <h2>Paused</h2>
   <button class="btn" id="resumeB">▶ RESUME</button>
+  <button class="btn ghost" id="pauseHomeB">🏠 Save &amp; go home</button>
+  <p class="small">Your hunt is saved at the start of each wave.</p>
 </div></div>
 
 <script>
@@ -118,9 +167,36 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const angDiff=(a,b)=>{let d=a-b;return Math.atan2(Math.sin(d),Math.cos(d));};
 
-let best=0;try{best=+localStorage.getItem('mh_best')||0;}catch(e){}
+// ---------- save system ----------
+const SAVE_KEY='mh_save_v1';
+const MASTERY=[
+  {id:'vit',ic:'❤️',n:'Vitality',d:'+1 starting heart'},
+  {id:'blade',ic:'🗡️',n:'Blade Mastery',d:'+1 slash damage'},
+  {id:'arch',ic:'🎯',n:'Archery Mastery',d:'+1 arrow damage'},
+  {id:'swift',ic:'👢',n:'Fleet Foot',d:'+6% move speed'},
+  {id:'quick',ic:'⏱️',n:'Battle Rhythm',d:'All attack & dash cooldowns 6% shorter'},
+  {id:'finder',ic:'💎',n:'Gem Finder',d:'+20% chance of an extra gem from each monster'},
+];
+const MCOST=[25,60,120,200,300],MMAX=5;
+const DIFF={
+  easy:{n:'Easy',ic:'🌱',mon:0.75,boss:0.5,gem:1,rec:0,d:'Monsters have 25% less health. The Necromancer has 50% less health.'},
+  normal:{n:'Normal',ic:'⚔️',mon:1,boss:1,gem:1,rec:5,d:'The standard hunt.'},
+  hard:{n:'Hard',ic:'💀',mon:1.5,boss:1.75,gem:2,rec:15,d:'Monsters have 50% more health. The Necromancer has 75% more health. Gems are worth double.'}
+};
+let SAVE={gems:0,total:0,mastery:{},best:{easy:0,normal:0,hard:0},run:null};
+let saveOK=true;
+try{const raw=localStorage.getItem(SAVE_KEY);if(raw){const d=JSON.parse(raw);if(d&&typeof d==='object')SAVE=Object.assign(SAVE,d);}
+  const old=+localStorage.getItem('mh_best')||0;if(old>(SAVE.best.normal||0))SAVE.best.normal=old;}catch(e){saveOK=false;}
+for(const m of MASTERY)SAVE.mastery[m.id]=Math.min(MMAX,Math.max(0,SAVE.mastery[m.id]|0));
+for(const k in DIFF)SAVE.best[k]=SAVE.best[k]|0;
+let savedT=null;
+function save(show){try{localStorage.setItem(SAVE_KEY,JSON.stringify(SAVE));saveOK=true;}catch(e){saveOK=false;}
+  if(show){const el=document.getElementById('saved');el.textContent=saveOK?'💾 Saved':'⚠️ Could not save in this browser';el.classList.add('on');clearTimeout(savedT);savedT=setTimeout(()=>el.classList.remove('on'),1400);}}
+const mlv=id=>SAVE.mastery[id]|0;
+const masteryTotal=()=>MASTERY.reduce((a,m)=>a+mlv(m.id),0);
+let diff='normal',runGems=0,best=0;
 const bestM=document.getElementById('bestM');
-function showBest(){bestM.textContent=best?('Best score: '+best):'';}
+function showBest(){const b=SAVE.best;bestM.textContent=(b.easy||b.normal||b.hard)?('Best scores — Easy '+b.easy+' · Normal '+b.normal+' · Hard '+b.hard):'';}
 showBest();
 
 // ---------- audio ----------
@@ -164,12 +240,24 @@ const DEF={
 
 // ---------- state ----------
 let state='menu',nades=[],booms=[],nadeQ=false,P,stats,monsters,arrows,shots,parts,pickups,texts,wave,score,shake,banner,bannerT,queue,spawnT,clearing,clearT,boss,kills;
-function newGame(){
+function newGame(d,snap){
+  diff=d||'normal';runGems=0;
   P={x:WORLD/2,y:WORLD/2,r:15,hp:5,max:5,face:0,slashT:0,slashCd:0,shootCd:0,dashCd:0,dashT:0,bowT:0,haste:0,nade:false,nadeCd:0,dx:1,dy:0,inv:0,walk:0,moving:false};
   CD.slash=0.75;CD.dash=2.5;
   stats={slash:2,arrow:1,rate:0.9,spd:210,multi:1,pierce:0,range:70,magnet:90};
+  // permanent mastery
+  const q=1-0.06*mlv('quick');
+  P.max=P.hp=5+mlv('vit');stats.slash+=mlv('blade');stats.arrow+=mlv('arch');stats.spd*=1+0.06*mlv('swift');
+  stats.rate*=q;CD.slash*=q;CD.dash*=q;
   monsters=[];arrows=[];shots=[];nades=[];booms=[];parts=[];pickups=[];texts=[];score=0;shake=0;kills=0;boss=null;
-  buildWorld();startWave(1);
+  if(snap){score=snap.score|0;kills=snap.kills|0;P.max=snap.max;P.hp=Math.min(snap.max,Math.max(1,snap.hp));
+    Object.assign(stats,snap.stats);CD.slash=snap.cd.slash;CD.dash=snap.cd.dash;P.nade=!!snap.nade;
+    // mastery bought since this hunt was saved still counts
+    const sm=snap.m||{},dv=id=>mlv(id)-(sm[id]|0);
+    P.max+=dv('vit');P.hp+=dv('vit');stats.slash+=dv('blade');stats.arrow+=dv('arch');
+    stats.spd*=(1+0.06*mlv('swift'))/(1+0.06*(sm.swift|0));
+    const qr=(1-0.06*mlv('quick'))/(1-0.06*(sm.quick|0));stats.rate*=qr;CD.slash*=qr;CD.dash*=qr;}
+  buildWorld();startWave(snap?snap.wave:1);
 }
 function startWave(n){
   wave=n;clearing=false;banner=(n%5===0)?'⚠ WAVE '+n+' – THE NECROMANCER ⚠':'WAVE '+n;bannerT=2.2;
@@ -186,6 +274,8 @@ function startWave(n){
   }
   spawnT=0.8;
   sfx(330,0.15,'triangle',0.05,200);
+  SAVE.run={diff,wave:n,score,kills,hp:P.hp,max:P.max,stats:Object.assign({},stats),cd:{slash:CD.slash,dash:CD.dash},nade:P.nade,m:Object.assign({},SAVE.mastery)};
+  save(n>1);
 }
 function spawnMonster(type,x,y){
   const d=DEF[type],sc=1+(wave-1)*0.12;
@@ -201,7 +291,8 @@ function spawnMonster(type,x,y){
   const m={type,x,y,r:d.r,hp:Math.ceil(d.hp*sc),spd:d.spd*(1+Math.min(0.4,(wave-1)*0.03)),dmg:d.dmg,pts:d.pts,
     t:rand(0,10),hit:0,kx:0,ky:0,cd:rand(1,2.5),st:'walk',stT:0,cx:0,cy:0,spawn:0.7,phase:0};
   m.max=m.hp;
-  if(type==='boss'){m.hp=m.max=Math.ceil(d.hp*(1+(wave/5-1)*0.6));boss=m;m.cd=2.5;}
+  if(type==='boss'){m.hp=Math.ceil(d.hp*(1+(wave/5-1)*0.6));boss=m;m.cd=2.5;}
+  m.hp=m.max=Math.max(1,Math.round(m.hp*(type==='boss'?DIFF[diff].boss:DIFF[diff].mon)));
   monsters.push(m);
   return m;
 }
@@ -256,16 +347,52 @@ function screenToWorld(sx,sy){return{x:(sx-VW/2)/ZOOM+camX,y:(sy-VH/2)/ZOOM+camY
 
 // ---------- UI ----------
 const $=id=>document.getElementById(id);
-function showOv(id){for(const o of ['menu','up','over','paused'])$(o).classList.toggle('show',o===id);
+function showOv(id){for(const o of ['menu','diff','shop','up','over','paused'])$(o).classList.toggle('show',o===id);
   const playing=!id;$('pad').classList.toggle('show',playing&&TOUCH);$('pauseB').style.display=playing?'block':'none';}
-$('playB').onclick=()=>{
-  if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}
-  try{AC&&AC.resume();}catch(e){}
-  newGame();state='play';showOv(null);
-};
-$('againB').onclick=$('playB').onclick;
+function audioOn(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}try{AC&&AC.resume();}catch(e){}}
+function startRun(d,snap){audioOn();newGame(d,snap);state='play';showOv(null);}
+let shopFrom='menu';
+function goHome(){state='menu';P=null;refreshHome();showOv('menu');}
+function refreshHome(){
+  $('hGems').textContent=SAVE.gems;$('hMast').textContent=masteryTotal();showBest();
+  const c=$('contB'),r=SAVE.run;
+  if(r&&DIFF[r.diff]){c.style.display='block';c.innerHTML='▶ CONTINUE — Wave '+r.wave+' · '+DIFF[r.diff].n;}else c.style.display='none';
+}
+function refreshDiff(){
+  const box=$('dcards');box.innerHTML='';const mt=masteryTotal();
+  for(const k of ['easy','normal','hard']){const D=DIFF[k],b=document.createElement('button');b.className='card dcard '+k;
+    const low=mt<D.rec;
+    b.innerHTML='<div class="ic">'+D.ic+'</div><div><b>'+D.n+'</b>'+D.d+
+      (D.rec?'<br><span class="'+(low?'warn':'small')+'">'+(k==='hard'?'High mastery recommended: ':'Recommended: ')+'Mastery '+D.rec+'+'+(low?' (you have '+mt+')':' ✓')+'</span>':'')+
+      (SAVE.best[k]?'<br><span class="small">Best: '+SAVE.best[k]+'</span>':'')+'</div>';
+    b.onclick=()=>{SAVE.run=null;startRun(k);};box.appendChild(b);}
+  $('diffNote').textContent=SAVE.run?'Starting a new hunt replaces your saved hunt (Wave '+SAVE.run.wave+').':'';
+}
+function refreshShop(){
+  $('sGems').textContent=SAVE.gems;$('sMast').textContent=masteryTotal();
+  const box=$('mrows');box.innerHTML='';
+  for(const m of MASTERY){const lv=mlv(m.id),max=lv>=MMAX,cost=MCOST[lv];
+    const row=document.createElement('div');row.className='mrow';
+    row.innerHTML='<div class="ic">'+m.ic+'</div><div class="tx"><b>'+m.n+'</b>'+m.d+' per level<br><span class="pips">'+'★'.repeat(lv)+'☆'.repeat(MMAX-lv)+'</span> Lv '+lv+'/'+MMAX+'</div>';
+    const bt=document.createElement('button');bt.className='buy';
+    if(max){bt.textContent='MAX';bt.disabled=true;}
+    else{bt.textContent='💎 '+cost;bt.disabled=SAVE.gems<cost;
+      bt.onclick=()=>{if(SAVE.gems<cost||mlv(m.id)>=MMAX)return;SAVE.gems-=cost;SAVE.mastery[m.id]=lv+1;save(true);audioOn();sfx(880,0.15,'triangle',0.05,500);refreshShop();};}
+    row.appendChild(bt);box.appendChild(row);}
+}
+function openShop(from){shopFrom=from;refreshShop();showOv('shop');}
+$('playB').onclick=()=>{refreshDiff();showOv('diff');};
+$('contB').onclick=()=>{const r=SAVE.run;if(r)startRun(r.diff,r);};
+$('shopB').onclick=()=>openShop('menu');
+$('diffBack').onclick=()=>showOv('menu');
+$('shopBack').onclick=()=>{if(shopFrom==='over'){$('overGems').textContent=SAVE.gems;showOv('over');}else{refreshHome();showOv('menu');}};
+$('againB').onclick=()=>{SAVE.run=null;startRun(diff);};
+$('overShopB').onclick=()=>openShop('over');
+$('overHomeB').onclick=goHome;
+$('pauseHomeB').onclick=()=>{save(true);goHome();};
 $('pauseB').onclick=()=>togglePause();
 $('resumeB').onclick=()=>togglePause();
+refreshHome();
 function togglePause(){if(state==='play'){state='pause';showOv('paused');}else if(state==='pause'){state='play';showOv(null);}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')togglePause();});
 
@@ -296,11 +423,13 @@ function showUpgrades(){
 }
 function gameOver(){
   state='over';
-  if(score>best){best=score;try{localStorage.setItem('mh_best',best);}catch(e){}}
-  $('overStats').innerHTML='Wave reached: <b>'+wave+'</b><br>Monsters hunted: <b>'+kills+'</b><br>Score: <b>'+score+'</b><br>Best: <b>'+best+'</b>';
+  const isBest=score>SAVE.best[diff];if(isBest)SAVE.best[diff]=score;
+  SAVE.run=null;save(true);
+  $('overStats').innerHTML='<span class="chip">'+DIFF[diff].ic+' '+DIFF[diff].n+'</span><br><br>Wave reached: <b>'+wave+'</b><br>Monsters hunted: <b>'+kills+'</b><br>Score: <b>'+score+'</b>'+(isBest?' 🏆 New best!':'')+
+    '<br>Best ('+DIFF[diff].n+'): <b>'+SAVE.best[diff]+'</b><br><br>💎 Gems this hunt: <b>+'+runGems+'</b> · Total: <b id="overGems">'+SAVE.gems+'</b>';
   showBest();
   hold.slash=hold.shoot=false;joy.id=null;
-  setTimeout(()=>showOv('over'),900);
+  setTimeout(()=>{if(state==='over')showOv('over');},900);
 }
 
 // ---------- fx ----------
@@ -325,7 +454,8 @@ function kill(m){
   ftext(m.x,m.y-m.r-20,'+'+m.pts,'#9fffa0');
   shake=Math.max(shake,m.type==='boss'?22:4);
   sfx(m.type==='boss'?90:440,m.type==='boss'?0.6:0.12,'sawtooth',0.04,m.type==='boss'?-60:-300);
-  const gems=m.type==='boss'?14:m.type==='ogre'?4:Math.random()<0.6?1:2;
+  let gems=m.type==='boss'?14:m.type==='ogre'?4:Math.random()<0.6?1:2;
+  if(Math.random()<0.2*mlv('finder'))gems++;
   for(let k=0;k<gems;k++)pickups.push({x:m.x+rand(-12,12),y:m.y+rand(-12,12),vx:rand(-120,120),vy:rand(-120,120),type:'gem',t:rand(0,6)});
   if(m.type==='boss'||Math.random()<0.08)pickups.push({x:m.x,y:m.y,vx:rand(-60,60),vy:rand(-60,60),type:'heart',t:0});
   if(m===boss)boss=null;
@@ -521,7 +651,7 @@ function update(dt){
     const dx=P.x-p.x,dy=P.y-p.y,d=Math.hypot(dx,dy)||1;
     if(P.hp>0&&(d<stats.magnet||clearing)){const s=clearing?700:420;p.x+=dx/d*s*dt;p.y+=dy/d*s*dt;}
     if(P.hp>0&&d<P.r+10){
-      if(p.type==='gem'){score+=5;sfx(1200+Math.random()*300,0.05,'sine',0.03);}
+      if(p.type==='gem'){score+=5;const g=DIFF[diff].gem;runGems+=g;SAVE.gems+=g;SAVE.total=(SAVE.total|0)+g;save(false);sfx(1200+Math.random()*300,0.05,'sine',0.03);}
       else if(p.type==='gold'){if(p.delay>0)continue;score+=10;P.haste=5;ftext(P.x,P.y-30,'⚡ FAST ATTACKS!','#ffe45a');
         burst(P.x,P.y,'#ffe45a',16,200,4);sfx(990,0.25,'triangle',0.05,600);}
       else if(p.type==='berry'){if(p.delay>0)continue;score+=10;
@@ -809,8 +939,9 @@ function drawHUD(L,R,T,B){
   ctx.textAlign='right';ctx.font='bold 20px system-ui,sans-serif';ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.6)';
   const sTxt='⭐ '+score;ctx.strokeText(sTxt,VW-12,top);ctx.fillStyle='#ffd75e';ctx.fillText(sTxt,VW-12,top);
   ctx.font='bold 14px system-ui,sans-serif';
-  const left=monsters.length+queue.length,wTxt='Wave '+wave+' · 👹 '+left;
+  const left=monsters.length+queue.length,wTxt=DIFF[diff].n+' · Wave '+wave+' · 👹 '+left;
   ctx.strokeText(wTxt,VW-12,top+26);ctx.fillStyle='#fff';ctx.fillText(wTxt,VW-12,top+26);
+  const gTxt='💎 '+SAVE.gems+(runGems?' (+'+runGems+')':'');ctx.strokeText(gTxt,VW-12,top+46);ctx.fillStyle='#7ff0ff';ctx.fillText(gTxt,VW-12,top+46);
   // boss bar
   if(boss&&boss.spawn<=0){const w=Math.min(360,VW-40),x=(VW-w)/2,y=top+(P.max>8?62:44);
     ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(x-3,y-3,w+6,18);ctx.fillStyle='#b04ae0';ctx.fillRect(x,y,w*Math.max(0,boss.hp/boss.max),12);
