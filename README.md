@@ -1,4 +1,4 @@
-# Monster Hunter
+# Hollowwood Hunter
 
 A 2D top-down monster-hunting game that runs in the browser, on phones (touch controls) and computers (keyboard and mouse).
 
