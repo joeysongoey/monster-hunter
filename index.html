@@ -195,7 +195,7 @@ const WEAPONS=[
   {id:'sword',slot:'melee',ic:'🗡️',n:'Hunter\'s Sword',d:'2 base damage · 0.75s cooldown',cost:0},
   {id:'twin',slot:'melee',ic:'⚔️',n:'Twin Blades',d:'1 base damage · 0.3s cooldown · fast alternating swings',cost:2500},
   {id:'bow',slot:'ranged',ic:'🏹',n:'Crossbow',d:'1 base damage · 0.9s cooldown',cost:0},
-  {id:'alpha',slot:'ranged',ic:'🐉',n:'Alpha Crossbow',d:'2 base damage · bolts pierce +1 monster · faster bolts',cost:2500},
+  {id:'alpha',slot:'ranged',ic:'🐉',n:'Alpha Crossbow',d:'3 base damage · bolts pierce +1 monster · faster bolts',cost:2500},
 ];
 const DIFF={
   easy:{n:'Easy',ic:'🌱',mon:0.75,boss:0.5,gem:1,rec:0,d:'Monsters have 25% less health. The Necromancer has 50% less health.'},
@@ -272,7 +272,7 @@ function newGame(d,snap){
   const q=1-0.06*mlv('quick');
   WPN=Object.assign({},snap&&snap.wpn?snap.wpn:SAVE.equip);
   if(WPN.melee==='twin'){stats.slash=1;CD.slash=0.3;}
-  if(WPN.ranged==='alpha'){stats.arrow=2;stats.pierce=1;}
+  if(WPN.ranged==='alpha'){stats.arrow=3;stats.pierce=1;}
   P.max=P.hp=5+mlv('vit');stats.slash+=mlv('blade');stats.arrow+=mlv('arch');stats.spd*=1+0.06*mlv('swift');
   stats.rate*=q;CD.slash*=q;CD.dash*=q;
   monsters=[];arrows=[];shots=[];nades=[];booms=[];parts=[];pickups=[];texts=[];score=0;shake=0;kills=0;boss=null;
