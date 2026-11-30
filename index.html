@@ -211,7 +211,7 @@ const DIFF={
   easy:{n:'Easy',ic:'🌱',mon:0.75,boss:0.5,gem:1,rec:0,d:'Monsters have 25% less health. The Necromancer has 50% less health.'},
   normal:{n:'Normal',ic:'⚔️',mon:1,boss:1,gem:1,rec:5,d:'The standard hunt.'},
   hard:{n:'Hard',ic:'💀',mon:1.5,boss:1.75,gem:2,rec:15,d:'Monsters have 50% more health. The Necromancer has 75% more health. Gems are worth double.'},
-  extreme:{n:'Extreme',ic:'☠️',mon:4,boss:3,gem:3,rec:25,berry:0.25,d:'SECRET MODE. Monsters have 4× health. The Necromancer has 3× health. From wave 10, elite monsters with 10× health (growing 24% a wave) and extra speed (2×, Gore Bats 1.5×) take over. Red berries heal only ¼ heart. Gems are worth triple.'}
+  extreme:{n:'Extreme',ic:'☠️',mon:4,boss:3,gem:3,rec:25,berry:0.25,d:'SECRET MODE. Monsters have 4× health. The Necromancer has 3× health. From wave 10, elite monsters with 10× health (growing 24% a wave) and 2× speed (Gore Bats normal speed) take over. Red berries heal only ¼ heart. Gems are worth triple.'}
 };
 let SAVE={gems:0,total:0,mastery:{},best:{easy:0,normal:0,hard:0,extreme:0},extreme:false,owned:{sword:true,bow:true},equip:{melee:'sword',ranged:'bow'},run:null};
 let saveOK=true;
@@ -334,7 +334,7 @@ function spawnMonster(type,x,y){
     t:rand(0,10),hit:0,kx:0,ky:0,cd:rand(1,2.5),st:'walk',stT:0,cx:0,cy:0,spawn:0.7,phase:0};
   m.max=m.hp;
   if(type==='boss'){m.hp=Math.ceil(d.hp*(1+(wave/5-1)*0.6));boss=m;m.cd=2.5;}
-  if(isElite){m.elite=true;m.pts*=2;m.spd*=type==='bat'?1.5:2;}
+  if(isElite){m.elite=true;m.pts*=2;m.spd*=type==='bat'?1:2;}
   // elites: 10x their regular version's Normal health
   m.hp=m.max=Math.max(1,Math.round(m.hp*(type==='boss'?DIFF[diff].boss:m.elite?10:DIFF[diff].mon)));
   monsters.push(m);
