@@ -43,6 +43,15 @@ p{margin:6px 0;color:#d5e6d2;line-height:1.4}
 .dcard.easy{border-color:#5fd36a}.dcard.normal{border-color:#ffd75e}.dcard.hard{border-color:#ff5a5a}.dcard.extreme{border-color:#c04cff;background:#2a1636;box-shadow:0 0 18px rgba(192,76,255,.35)}.dcard.locked{border-style:dashed;border-color:#555;background:#1a1a1a;color:#888;cursor:default}
 .warn{color:#ff9a7a;font-weight:700}
 details.ctrl summary{cursor:pointer;font-weight:700;color:#ffd75e}
+#setB{position:fixed;top:calc(12px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));z-index:11;width:44px;height:44px;border-radius:12px;
+  border:2px solid rgba(255,255,255,.25);background:rgba(0,0,0,.35);color:#fff;font-size:22px;cursor:pointer;display:none}
+#setB.show{display:block}
+.codebox{width:100%;box-sizing:border-box;min-height:84px;border-radius:10px;border:2px solid #4f7a4a;background:#0f1d11;color:#cfe0cc;
+  font:12px/1.35 ui-monospace,Menlo,Consolas,monospace;padding:8px;resize:vertical;word-break:break-all;user-select:text;-webkit-user-select:text;touch-action:auto}
+.setsec{background:rgba(255,255,255,.05);border-radius:12px;padding:10px 12px;margin:10px 0;text-align:left}
+.setsec b{color:#ffd75e}
+.row2{display:flex;gap:8px}.row2 .btn{margin:8px 0 0;padding:11px;font-size:16px}
+#setMsg{min-height:20px;font-weight:700}
 #saved{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(0,0,0,.6);color:#9fffa0;
   padding:6px 14px;border-radius:999px;font-size:14px;z-index:20;opacity:0;transition:opacity .4s;pointer-events:none}
 #saved.on{opacity:1}
@@ -75,6 +84,7 @@ details.ctrl summary{cursor:pointer;font-weight:700;color:#ffd75e}
 <button id="pauseB">❚❚</button>
 <div id="saved">💾 Saved</div>
 
+<button id="setB" class="show" aria-label="Settings">⚙️</button>
 <div class="ov show" id="menu"><div class="panel">
   <h1>HOLLOWWOOD<br>HUNTER</h1>
   <div class="stat"><span class="chip">💎 <b id="hGems">0</b> gems</span><span class="chip">⭐ Mastery <b id="hMast">0</b></span></div>
@@ -96,6 +106,18 @@ details.ctrl summary{cursor:pointer;font-weight:700;color:#ffd75e}
   <div id="dcards"></div>
   <p class="small" id="diffNote"></p>
   <button class="btn ghost" id="diffBack">← Back</button>
+</div></div>
+
+<div class="ov" id="settings"><div class="panel">
+  <h2>⚙️ Settings</h2>
+  <div class="setsec"><b>Export code</b><p class="small">Copy this code to back up your progress or move it to another device.</p>
+    <textarea class="codebox" id="expT" readonly></textarea>
+    <div class="row2"><button class="btn alt" id="copyB">📋 Copy code</button></div></div>
+  <div class="setsec"><b>Import code</b><p class="small">Paste a code to load that progress. This replaces your current gems, mastery, weapons and saved hunt.</p>
+    <textarea class="codebox" id="impT" placeholder="Paste your code here"></textarea>
+    <div class="row2"><button class="btn" id="impB">📥 Import code</button></div></div>
+  <p id="setMsg"></p>
+  <button class="btn ghost" id="setBack">← Back</button>
 </div></div>
 
 <div class="ov" id="armory"><div class="panel">
@@ -217,13 +239,18 @@ const DIFF={
   extreme:{n:'Extreme',ic:'☠️',mon:4,boss:3,gem:3,rec:25,berry:0.25,d:'SECRET MODE. Monsters have 4× health. The Necromancer has 3× health. From wave 10, elite monsters take over: 10× health growing 24% a wave, 2× speed, and new attacks. Red berries heal only ¼ heart. Gems are worth triple.'}
 };
 let SAVE={gems:0,total:0,mastery:{},best:{easy:0,normal:0,hard:0,extreme:0},extreme:false,owned:{sword:true,bow:true},equip:{melee:'sword',ranged:'bow'},run:null};
+const SAVE0=JSON.stringify(SAVE);
 let saveOK=true;
 try{const raw=localStorage.getItem(SAVE_KEY);if(raw){const d=JSON.parse(raw);if(d&&typeof d==='object')SAVE=Object.assign(SAVE,d);}
   const old=+localStorage.getItem('mh_best')||0;if(old>(SAVE.best.normal||0))SAVE.best.normal=old;}catch(e){saveOK=false;}
+function normSave(){
+SAVE.mastery=SAVE.mastery&&typeof SAVE.mastery==='object'?SAVE.mastery:{};SAVE.best=SAVE.best&&typeof SAVE.best==='object'?SAVE.best:{};SAVE.gems=Math.max(0,Math.floor(+SAVE.gems||0));
 for(const m of MASTERY)SAVE.mastery[m.id]=Math.min(MMAX,Math.max(0,SAVE.mastery[m.id]|0));
 for(const k in DIFF)SAVE.best[k]=SAVE.best[k]|0;
 SAVE.owned=Object.assign({sword:true,bow:true},SAVE.owned||{});SAVE.equip=Object.assign({melee:'sword',ranged:'bow'},SAVE.equip||{});
 if(!SAVE.owned[SAVE.equip.melee])SAVE.equip.melee='sword';if(!SAVE.owned[SAVE.equip.ranged])SAVE.equip.ranged='bow';
+}
+normSave();
 let WPN={melee:'sword',ranged:'bow'};
 let savedT=null;
 function save(show){try{localStorage.setItem(SAVE_KEY,JSON.stringify(SAVE));saveOK=true;}catch(e){saveOK=false;}
@@ -395,7 +422,7 @@ function screenToWorld(sx,sy){return{x:(sx-VW/2)/ZOOM+camX,y:(sy-VH/2)/ZOOM+camY
 
 // ---------- UI ----------
 const $=id=>document.getElementById(id);
-function showOv(id){for(const o of ['menu','diff','shop','armory','up','over','paused'])$(o).classList.toggle('show',o===id);
+function showOv(id){$('setB').classList.toggle('show',id==='menu');for(const o of ['menu','diff','shop','armory','settings','up','over','paused'])$(o).classList.toggle('show',o===id);
   const playing=!id;$('pad').classList.toggle('show',playing&&TOUCH);$('pauseB').style.display=playing?'block':'none';}
 function audioOn(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}try{AC&&AC.resume();}catch(e){}}
 function startRun(d,snap){audioOn();newGame(d,snap);state='play';showOv(null);}
@@ -445,6 +472,31 @@ function refreshArmory(){
     row.appendChild(bt);box.appendChild(row);}
 }
 $('armB').onclick=()=>{refreshArmory();showOv('armory');};
+// ---------- export / import codes ----------
+function ck(str){let h=0;for(let i=0;i<str.length;i++)h=(h*31+str.charCodeAt(i))>>>0;return (h%1679616).toString(36).padStart(4,'0');}
+function makeCode(){const b=btoa(unescape(encodeURIComponent(JSON.stringify(SAVE))));return 'HWH1-'+b+'-'+ck(b);}
+function readCode(txt){
+  const t=(txt||'').replace(/\s+/g,'');const m=t.match(/^HWH1-([A-Za-z0-9+\/=]+)-([0-9a-z]{4})$/);
+  if(!m)return {err:"That doesn't look like a Hollowwood Hunter code."};
+  if(ck(m[1])!==m[2])return {err:'That code is incomplete or has a typo. Copy it again in full.'};
+  try{const d=JSON.parse(decodeURIComponent(escape(atob(m[1]))));if(!d||typeof d!=='object'||Array.isArray(d))throw 0;return {d};}
+  catch(e){return {err:"That code couldn't be read."};}
+}
+let impArmed=false;
+function setMsg(t,c){const el=$('setMsg');el.textContent=t;el.style.color=c||'#cfe0cc';}
+function openSettings(){$('expT').value=makeCode();$('impT').value='';impArmed=false;$('impB').textContent='📥 Import code';setMsg('');showOv('settings');}
+$('setB').onclick=openSettings;
+$('setBack').onclick=()=>{refreshHome();showOv('menu');};
+$('copyB').onclick=()=>{const v=$('expT').value;
+  const fallback=()=>{const ta=$('expT');ta.focus();ta.select();ta.setSelectionRange(0,v.length);setMsg('Code selected. Copy it with your device\'s Copy option.','#ffd75e');};
+  try{navigator.clipboard.writeText(v).then(()=>setMsg('✅ Code copied!','#9fffa0'),fallback);}catch(e){fallback();}};
+$('impT').addEventListener('input',()=>{impArmed=false;$('impB').textContent='📥 Import code';});
+$('impB').onclick=()=>{const r=readCode($('impT').value);
+  if(r.err){setMsg('⚠️ '+r.err,'#ff9a7a');impArmed=false;$('impB').textContent='📥 Import code';return;}
+  if(!impArmed){impArmed=true;$('impB').textContent='⚠️ Tap again to replace your progress';
+    setMsg('This code has 💎 '+(Math.floor(+r.d.gems||0))+' gems. Tap again to load it.','#ffd75e');return;}
+  SAVE=Object.assign(JSON.parse(SAVE0),r.d);normSave();save(true);impArmed=false;$('impB').textContent='📥 Import code';
+  $('expT').value=makeCode();$('impT').value='';setMsg('✅ Progress loaded!','#9fffa0');refreshHome();};
 $('armBack').onclick=()=>{refreshHome();showOv('menu');};
 function openShop(from){shopFrom=from;refreshShop();showOv('shop');}
 $('playB').onclick=()=>{refreshDiff();showOv('diff');};
