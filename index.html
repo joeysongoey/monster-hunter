@@ -47,7 +47,7 @@ details.ctrl summary{cursor:pointer;font-weight:700;color:#ffd75e}
   border:2px solid rgba(255,255,255,.25);background:rgba(0,0,0,.35);color:#fff;font-size:22px;cursor:pointer;display:none}
 #setB.show{display:block}
 .codebox{width:100%;box-sizing:border-box;min-height:84px;border-radius:10px;border:2px solid #4f7a4a;background:#0f1d11;color:#cfe0cc;
-  font:12px/1.35 ui-monospace,Menlo,Consolas,monospace;padding:8px;resize:vertical;word-break:break-all;user-select:text;-webkit-user-select:text;touch-action:auto}
+  font:12px/1.35 ui-monospace,Menlo,Consolas,monospace;padding:8px;resize:vertical;word-break:break-all;user-select:text;-webkit-user-select:text;-webkit-touch-callout:default;touch-action:auto;-webkit-tap-highlight-color:rgba(255,215,94,.3)}
 .setsec{background:rgba(255,255,255,.05);border-radius:12px;padding:10px 12px;margin:10px 0;text-align:left}
 .setsec b{color:#ffd75e}
 .row2{display:flex;gap:8px}.row2 .btn{margin:8px 0 0;padding:11px;font-size:16px}
@@ -111,10 +111,11 @@ details.ctrl summary{cursor:pointer;font-weight:700;color:#ffd75e}
 <div class="ov" id="settings"><div class="panel">
   <h2>⚙️ Settings</h2>
   <div class="setsec"><b>Export code</b><p class="small">Copy this code to back up your progress or move it to another device.</p>
-    <textarea class="codebox" id="expT" readonly></textarea>
-    <div class="row2"><button class="btn alt" id="copyB">📋 Copy code</button></div></div>
+    <textarea class="codebox" id="expT" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" inputmode="none"></textarea>
+    <div class="row2"><button class="btn alt" id="copyB">📋 Copy code</button><button class="btn alt" id="shareB" style="display:none">📤 Share</button></div>
+    <p class="small" id="copyHelp" style="display:none">On iPhone: tap the code, then <b>Select All → Copy</b>.</p></div>
   <div class="setsec"><b>Import code</b><p class="small">Paste a code to load that progress. This replaces your current gems, mastery, weapons and saved hunt.</p>
-    <textarea class="codebox" id="impT" placeholder="Paste your code here"></textarea>
+    <textarea class="codebox" id="impT" placeholder="Paste your code here" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
     <div class="row2"><button class="btn" id="impB">📥 Import code</button></div></div>
   <p id="setMsg"></p>
   <button class="btn ghost" id="setBack">← Back</button>
@@ -484,12 +485,34 @@ function readCode(txt){
 }
 let impArmed=false;
 function setMsg(t,c){const el=$('setMsg');el.textContent=t;el.style.color=c||'#cfe0cc';}
-function openSettings(){$('expT').value=makeCode();$('impT').value='';impArmed=false;$('impB').textContent='📥 Import code';setMsg('');showOv('settings');}
+function openSettings(){$('expT').value=makeCode();$('copyHelp').style.display='none';$('impT').value='';impArmed=false;$('impB').textContent='📥 Import code';setMsg('');showOv('settings');}
 $('setB').onclick=openSettings;
 $('setBack').onclick=()=>{refreshHome();showOv('menu');};
+// copying that also works in Safari / iOS
+function selectCode(){const ta=$('expT'),v=ta.value;ta.focus({preventScroll:true});
+  try{ta.select();ta.setSelectionRange(0,v.length);}catch(e){}
+  try{const r=document.createRange();r.selectNodeContents(ta);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);ta.setSelectionRange(0,v.length);}catch(e){}}
+function execCopy(v){
+  // iOS Safari only copies from an editable field that is selected inside the tap itself
+  const t=document.createElement('textarea');t.value=v;t.setAttribute('readonly','');t.contentEditable='true';
+  t.style.cssText='position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px;-webkit-user-select:text;user-select:text';
+  document.body.appendChild(t);let ok=false;
+  try{t.focus({preventScroll:true});t.select();const r=document.createRange();r.selectNodeContents(t);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);t.setSelectionRange(0,v.length);
+    ok=document.execCommand('copy');}catch(e){}
+  t.remove();return ok;}
 $('copyB').onclick=()=>{const v=$('expT').value;
-  const fallback=()=>{const ta=$('expT');ta.focus();ta.select();ta.setSelectionRange(0,v.length);setMsg('Code selected. Copy it with your device\'s Copy option.','#ffd75e');};
-  try{navigator.clipboard.writeText(v).then(()=>setMsg('✅ Code copied!','#9fffa0'),fallback);}catch(e){fallback();}};
+  // 1) old-style copy first: it runs right inside the tap, which Safari requires
+  const old=execCopy(v);
+  if(old&&!(navigator.clipboard&&navigator.clipboard.writeText)){setMsg('✅ Code copied!','#9fffa0');return;}
+  // 2) modern clipboard
+  const fail=()=>{if(old){setMsg('✅ Code copied!','#9fffa0');return;}selectCode();$('copyHelp').style.display='block';setMsg('Your browser blocked the Copy button. The code is selected: use Copy from the menu.','#ffd75e');};
+  try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(v).then(()=>setMsg('✅ Code copied!','#9fffa0'),fail);else fail();}catch(e){fail();}};
+// share sheet (Safari / iPhone: send to Notes, Messages, …)
+if(navigator.share){$('shareB').style.display='block';
+  $('shareB').onclick=()=>{navigator.share({title:'Hollowwood Hunter save',text:$('expT').value}).then(()=>setMsg('✅ Shared!','#9fffa0')).catch(e=>{if(e&&e.name==='AbortError')return;selectCode();$('copyHelp').style.display='block';setMsg('Sharing is blocked here. The code is selected: use Copy from the menu.','#ffd75e');});};}
+// the export box can be selected but not changed
+$('expT').addEventListener('input',()=>{$('expT').value=makeCode();});
+$('expT').addEventListener('focus',()=>setTimeout(selectCode,0));
 $('impT').addEventListener('input',()=>{impArmed=false;$('impB').textContent='📥 Import code';});
 $('impB').onclick=()=>{const r=readCode($('impT').value);
   if(r.err){setMsg('⚠️ '+r.err,'#ff9a7a');impArmed=false;$('impB').textContent='📥 Import code';return;}
