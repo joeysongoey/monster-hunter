@@ -68,6 +68,10 @@ details.ctrl summary{cursor:pointer;font-weight:700;color:#ffd75e}
 #bShoot{width:74px;height:74px;right:108px;bottom:8px}
 #bDash{width:64px;height:64px;right:20px;bottom:112px}
 #bNade{width:64px;height:64px;right:112px;bottom:100px;display:none}
+#muteB{position:fixed;z-index:12;width:44px;height:44px;border-radius:12px;border:2px solid rgba(255,255,255,.25);background:rgba(0,0,0,.35);
+  color:#fff;font-size:20px;cursor:pointer;display:none;padding:0;top:calc(12px + env(safe-area-inset-top));right:calc(64px + env(safe-area-inset-right))}
+#muteB.show{display:block}
+#muteB.inplay{top:calc(10px + env(safe-area-inset-top));right:auto;left:calc(50% + 30px);width:34px;height:31px;font-size:16px;border-radius:10px}
 #pauseB{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:6;display:none;
   background:rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.4);color:#fff;border-radius:10px;font-size:16px;padding:4px 12px}
 </style>
@@ -82,6 +86,7 @@ details.ctrl summary{cursor:pointer;font-weight:700;color:#ffd75e}
   <div class="tb" id="bSlash">⚔️<span>SLASH</span></div>
 </div>
 <button id="pauseB">❚❚</button>
+<button id="muteB" class="show" aria-label="Mute sound">🔊</button>
 <div id="saved">💾 Saved</div>
 
 <button id="setB" class="show" aria-label="Settings">⚙️</button>
@@ -273,8 +278,9 @@ showBest();
 
 // ---------- audio ----------
 let AC=null;
+let MUTED=false;try{MUTED=localStorage.getItem('mh_muted')==='1';}catch(e){}
 function sfx(f,d=0.08,type='square',v=0.04,slide=0){
-  if(!AC)return;
+  if(!AC||MUTED)return;
   try{const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);
     if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);
     g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+0.02);}catch(e){}
@@ -445,7 +451,7 @@ function screenToWorld(sx,sy){return{x:(sx-VW/2)/ZOOM+camX,y:(sy-VH/2)/ZOOM+camY
 
 // ---------- UI ----------
 const $=id=>document.getElementById(id);
-function showOv(id){$('setB').classList.toggle('show',id==='menu');for(const o of ['menu','diff','shop','armory','settings','up','over','paused'])$(o).classList.toggle('show',o===id);
+function showOv(id){$('setB').classList.toggle('show',id==='menu');{const mb=$('muteB');mb.classList.toggle('show',id==='menu'||!id||id==='paused');mb.classList.toggle('inplay',!id);}for(const o of ['menu','diff','shop','armory','settings','up','over','paused'])$(o).classList.toggle('show',o===id);
   const playing=!id;$('pad').classList.toggle('show',playing&&TOUCH);$('pauseB').style.display=playing?'block':'none';}
 function audioOn(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}try{AC&&AC.resume();}catch(e){}}
 function startRun(d,snap){audioOn();newGame(d,snap);state='play';showOv(null);}
@@ -509,6 +515,11 @@ let impArmed=false;
 function setMsg(t,c){const el=$('setMsg');el.textContent=t;el.style.color=c||'#cfe0cc';}
 function openSettings(){$('expT').value=makeCode();$('copyHelp').style.display='none';$('impT').value='';impArmed=false;$('impB').textContent='📥 Import code';setMsg('');showOv('settings');}
 $('setB').onclick=openSettings;
+function drawMute(){const b=$('muteB');b.textContent=MUTED?'🔇':'🔊';b.setAttribute('aria-label',MUTED?'Unmute sound':'Mute sound');}
+$('muteB').onclick=e=>{e.stopPropagation();MUTED=!MUTED;try{localStorage.setItem('mh_muted',MUTED?'1':'0');}catch(_){}
+  drawMute();if(!MUTED){audioOn();sfx(660,0.12,'triangle',0.05,300);}};
+$('muteB').addEventListener('pointerdown',e=>e.stopPropagation());
+drawMute();
 $('setBack').onclick=()=>{refreshHome();showOv('menu');};
 // copying that also works in Safari / iOS
 function selectCode(){const ta=$('expT'),v=ta.value;ta.focus({preventScroll:true});
