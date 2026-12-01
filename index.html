@@ -373,7 +373,7 @@ function startWave(n){
   SAVE.run={diff,wave:n,score,kills,hp:P.hp,max:P.max,stats:Object.assign({},stats),cd:{slash:CD.slash,dash:CD.dash},nade:P.nade,wpn:Object.assign({},WPN),m:Object.assign({},SAVE.mastery)};
   save(n>1);
 }
-const more=()=>Math.floor((wave-1)/2);  // bosses summon +1 monster every 2 rounds/waves
+const more=()=>5*(wave-1);  // bosses summon 5 more monsters every round
 function spawnMonster(type,x,y,regular,summon){
   const isElite=(!regular&&diff==='extreme'&&wave>=10&&type!=='boss')||
     (summon&&diff==='rush'&&wave>=5&&['slime','bat','spitter','ogre'].includes(type))||
@@ -847,7 +847,7 @@ function update(dt){
         // force field: summon a wave, field breaks once every summoned monster is dead
         if(m.shield){
           if(m.wcd>0){m.wcd-=dt;if(m.wcd<=0){const ph=m.ph,pool=ph===1?['slime','bat']:ph===2?['slime','bat','spitter']:['slime','bat','spitter','ogre'];
-              const nw=Math.min(14,2+ph*2+more());m.minions=[];for(let i=0;i<nw;i++){const a=i/nw*6.28,s2=spawnMonster(pick(pool),m.x+Math.cos(a)*150,m.y+Math.sin(a)*150,true,true);collide(s2);s2.spawn=0.6;m.minions.push(s2);}
+              const nw=Math.min(60,2+ph*2+more());m.minions=[];for(let i=0;i<nw;i++){const a=i/nw*6.28+rand(-0.1,0.1),rr=150+(i%3)*Math.min(90,nw*3),s2=spawnMonster(pick(pool),m.x+Math.cos(a)*rr,m.y+Math.sin(a)*rr,true,true);collide(s2);s2.spawn=0.6;m.minions.push(s2);}
               ftext(m.x,m.y-m.r-60,'Defeat the summons!','#9ff0ff');sfx(140,0.4,'square',0.05,-60);}}
           else if(m.minions.every(o=>!monsters.includes(o))){m.shield=false;m.openT=6+m.ph;banner='💥 FORCE FIELD BROKEN – ATTACK!';bannerT=1.6;burst(m.x,m.y,'#9ff0ff',40,380,6);shake=Math.max(shake,10);sfx(880,0.4,'triangle',0.06,-600);}}
         else{m.openT-=dt;if(m.openT<=0){m.shield=true;m.wcd=0.4;ftext(m.x,m.y-m.r-60,'🛡 Force field restored','#9ff0ff');sfx(400,0.4,'sine',0.05,500);}}}
@@ -855,7 +855,7 @@ function update(dt){
       m.cd-=dt*(rage?1.6:1);
       if(m.cd<=0){m.atk=(m.atk+1)%3;m.cast=0.6;const a0=Math.atan2(dy,dx);
         if(K==='thorn'){
-          if(m.atk===0){for(let i=0;i<Math.min(10,3+more());i++){const a=rand(0,6.28),r=spawnMonster('root',m.x+Math.cos(a)*70,m.y+Math.sin(a)*70);collide(r);r.spawn=0.4;}
+          if(m.atk===0){const nr=Math.min(60,3+more());for(let i=0;i<nr;i++){const a=rand(0,6.28),rr=rand(70,70+nr*4),r=spawnMonster('root',m.x+Math.cos(a)*rr,m.y+Math.sin(a)*rr);collide(r);r.spawn=0.4;}
             if(wave>=5&&monsters.filter(o=>o.type==='brute').length<Math.min(4,1+Math.floor(wave/5))){const a=rand(0,6.28),br=spawnMonster('brute',m.x+Math.cos(a)*110,m.y+Math.sin(a)*110,false,true);collide(br);br.spawn=0.7;br.cd=2;ftext(br.x,br.y-60,br.elite?'Elite Thorn Brute!':'Thorn Brute!',br.elite?'#7dffb0':'#c8a060');}sfx(200,0.3,'triangle',0.05,-100);}
           else if(m.atk===1){for(let i=0;i<4;i++){const a=rand(0,6.28),rr=i?rand(50,130):0;hz.push({k:'root',x:P.x+Math.cos(a)*rr,y:P.y+Math.sin(a)*rr,r:48,w:0.9,life:0.45,dmg:2,hit:false});}sfx(150,0.2,'sawtooth',0.04,-60);}
           else{for(let i=0;i<5;i++){const a=rand(0,6.28),rr=rand(40,220);hz.push({k:'thorn',x:P.x+Math.cos(a)*rr,y:P.y+Math.sin(a)*rr,r:40,w:0.5,life:7,dmg:1,tick:0});}}
@@ -868,7 +868,7 @@ function update(dt){
         else if(K==='night'){
           if(m.atk===0){const n=7;for(let i=0;i<n;i++){const a=a0+(i-(n-1)/2)*0.17;shots.push({x:m.x,y:m.y-20,vx:Math.cos(a)*300,vy:Math.sin(a)*300,r:9,life:3,col:'#7a4cff'});}sfx(180,0.25,'square',0.04,-90);}
           else if(m.atk===1){dark=4;banner='🌑 DARKNESS FALLS';bannerT=1.2;sfx(90,0.8,'sine',0.06,-30);}
-          else{for(let i=0;i<Math.min(10,3+more());i++){const b=spawnMonster('bat',m.x+rand(-80,80),m.y+rand(-80,80),true,true);b.spawn=0.4;}sfx(520,0.2,'sawtooth',0.03,-200);}
+          else{const nb=Math.min(60,3+more());for(let i=0;i<nb;i++){const sp2=80+nb*4,b=spawnMonster('bat',m.x+rand(-sp2,sp2),m.y+rand(-sp2,sp2),true,true);b.spawn=0.4;}sfx(520,0.2,'sawtooth',0.03,-200);}
           m.cd=2.2;}
         else{ // hollow king: powerful magic blasts
           const ph=m.ph,n=ph===1?3:ph===2?5:7;
