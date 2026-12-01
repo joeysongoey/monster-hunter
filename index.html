@@ -2,7 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hollowwood">
+<meta name="theme-color" content="#0e1a10">
 <title>Hollowwood Hunter</title>
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#0e1a10;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;
@@ -71,6 +76,11 @@ details.ctrl summary{cursor:pointer;font-weight:700;color:#ffd75e}
 #muteB{position:fixed;z-index:12;width:44px;height:44px;border-radius:12px;border:2px solid rgba(255,255,255,.25);background:rgba(0,0,0,.35);
   color:#fff;font-size:20px;cursor:pointer;display:none;padding:0;top:calc(12px + env(safe-area-inset-top));right:calc(64px + env(safe-area-inset-right))}
 #muteB.show{display:block}
+#fsB{position:fixed;z-index:12;width:44px;height:44px;border-radius:12px;border:2px solid rgba(255,255,255,.25);background:rgba(0,0,0,.35);color:#fff;font-size:20px;cursor:pointer;display:none;padding:0;
+  top:calc(12px + env(safe-area-inset-top));right:calc(116px + env(safe-area-inset-right))}
+#fsB.show{display:block}
+#fsB.inplay{top:calc(10px + env(safe-area-inset-top));right:auto;left:calc(50% + 70px);width:34px;height:31px;font-size:15px;border-radius:10px}
+#safeProbe{position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #muteB.inplay{top:calc(10px + env(safe-area-inset-top));right:auto;left:calc(50% + 30px);width:34px;height:31px;font-size:16px;border-radius:10px}
 #pauseB{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:6;display:none;
   background:rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.4);color:#fff;border-radius:10px;font-size:16px;padding:4px 12px}
@@ -87,6 +97,8 @@ details.ctrl summary{cursor:pointer;font-weight:700;color:#ffd75e}
 </div>
 <button id="pauseB">❚❚</button>
 <button id="muteB" class="show" aria-label="Mute sound">🔊</button>
+<button id="fsB" aria-label="Full screen">⛶</button>
+<div id="safeProbe"></div>
 <div id="saved">💾 Saved</div>
 
 <button id="setB" class="show" aria-label="Settings">⚙️</button>
@@ -104,6 +116,7 @@ details.ctrl summary{cursor:pointer;font-weight:700;color:#ffd75e}
   </details>
   <p class="small" id="bestM"></p>
   <p class="small">💾 Your gems, mastery and hunt save automatically.</p>
+  <p class="small" id="fsTip" style="display:none">📱 For full screen on iPhone: open the game in Safari, tap <b>Share → Add to Home Screen</b>, then open it from your home screen.</p>
 </div></div>
 
 <div class="ov" id="diff"><div class="panel">
@@ -167,7 +180,9 @@ details.ctrl summary{cursor:pointer;font-weight:700;color:#ffd75e}
 (()=>{
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 let VW=0,VH=0,DPR=1,ZOOM=1;
-function resize(){DPR=Math.min(2,window.devicePixelRatio||1);VW=innerWidth;VH=innerHeight;cv.width=VW*DPR;cv.height=VH*DPR;
+let SAFE={t:0,r:0,b:0,l:0};
+function readSafe(){try{const cs=getComputedStyle(document.getElementById('safeProbe'));SAFE={t:parseFloat(cs.paddingTop)||0,r:parseFloat(cs.paddingRight)||0,b:parseFloat(cs.paddingBottom)||0,l:parseFloat(cs.paddingLeft)||0};}catch(e){}}
+function resize(){readSafe();DPR=Math.min(2,window.devicePixelRatio||1);VW=innerWidth;VH=innerHeight;cv.width=VW*DPR;cv.height=VH*DPR;
   ZOOM=Math.max(0.6,Math.min(1.15,Math.min(VW,VH)/640));}
 addEventListener('resize',resize);resize();
 
@@ -452,7 +467,8 @@ function screenToWorld(sx,sy){return{x:(sx-VW/2)/ZOOM+camX,y:(sy-VH/2)/ZOOM+camY
 
 // ---------- UI ----------
 const $=id=>document.getElementById(id);
-function showOv(id){$('setB').classList.toggle('show',id==='menu');{const mb=$('muteB');mb.classList.toggle('show',id==='menu'||!id||id==='paused');mb.classList.toggle('inplay',!id);}for(const o of ['menu','diff','shop','armory','settings','up','over','paused'])$(o).classList.toggle('show',o===id);
+function showOv(id){$('setB').classList.toggle('show',id==='menu');{const mb=$('muteB');mb.classList.toggle('show',id==='menu'||!id||id==='paused');mb.classList.toggle('inplay',!id);
+   const fb=$('fsB');fb.classList.toggle('show',FS_OK&&(id==='menu'||!id||id==='paused'));fb.classList.toggle('inplay',!id);}for(const o of ['menu','diff','shop','armory','settings','up','over','paused'])$(o).classList.toggle('show',o===id);
   const playing=!id;$('pad').classList.toggle('show',playing&&TOUCH);$('pauseB').style.display=playing?'block':'none';}
 function audioOn(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}try{AC&&AC.resume();}catch(e){}}
 function startRun(d,snap){audioOn();newGame(d,snap);state='play';showOv(null);}
@@ -516,6 +532,19 @@ let impArmed=false;
 function setMsg(t,c){const el=$('setMsg');el.textContent=t;el.style.color=c||'#cfe0cc';}
 function openSettings(){$('expT').value=makeCode();$('copyHelp').style.display='none';$('impT').value='';impArmed=false;$('impB').textContent='📥 Import code';setMsg('');showOv('settings');}
 $('setB').onclick=openSettings;
+// ---------- full screen ----------
+const FSEL=document.documentElement;
+const FS_OK=!!(document.fullscreenEnabled||document.webkitFullscreenEnabled)&&!!(FSEL.requestFullscreen||FSEL.webkitRequestFullscreen);
+const STANDALONE=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+const isFS=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+function drawFS(){const b=$('fsB');b.textContent=isFS()?'🗗':'⛶';b.setAttribute('aria-label',isFS()?'Exit full screen':'Full screen');}
+$('fsB').onclick=e=>{e.stopPropagation();
+  try{if(isFS()){(document.exitFullscreen||document.webkitExitFullscreen).call(document);}
+    else{const r=(FSEL.requestFullscreen||FSEL.webkitRequestFullscreen).call(FSEL,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{});}}catch(_){} };
+$('fsB').addEventListener('pointerdown',e=>e.stopPropagation());
+document.addEventListener('fullscreenchange',drawFS);document.addEventListener('webkitfullscreenchange',drawFS);
+if(!FS_OK&&!STANDALONE&&/iPhone|iPod/.test(navigator.userAgent))$('fsTip').style.display='block';
+$('fsB').classList.toggle('show',FS_OK);drawFS();
 function drawMute(){const b=$('muteB');b.textContent=MUTED?'🔇':'🔊';b.setAttribute('aria-label',MUTED?'Unmute sound':'Mute sound');}
 $('muteB').onclick=e=>{e.stopPropagation();MUTED=!MUTED;try{localStorage.setItem('mh_muted',MUTED?'1':'0');}catch(_){}
   drawMute();if(!MUTED){audioOn();sfx(660,0.12,'triangle',0.05,300);}};
@@ -1318,20 +1347,20 @@ function render(){
 }
 
 function drawHUD(L,R,T,B){
-  const top=Math.max(10,parseInt(getComputedStyle(document.documentElement).getPropertyValue('--sat'))||10);
+  const top=10+SAFE.t,SL=SAFE.l,SR=SAFE.r;
   // hearts
   ctx.font='22px sans-serif';ctx.textAlign='left';ctx.textBaseline='top';
-  for(let i=0;i<P.max;i++){const hx=12+(i%8)*26,hy=top+Math.floor(i/8)*26,fill=Math.max(0,Math.min(1,P.hp-i));
+  for(let i=0;i<P.max;i++){const hx=12+SL+(i%8)*26,hy=top+Math.floor(i/8)*26,fill=Math.max(0,Math.min(1,P.hp-i));
     if(fill<1){ctx.globalAlpha=0.25;ctx.fillText('🖤',hx,hy);}
     if(fill>0){ctx.globalAlpha=1;ctx.save();ctx.beginPath();ctx.rect(hx-2,hy-4,2+26*fill,32);ctx.clip();ctx.fillText('❤️',hx,hy);ctx.restore();}}
   ctx.globalAlpha=1;
   // score/wave
   ctx.textAlign='right';ctx.font='bold 20px system-ui,sans-serif';ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.6)';
-  const sTxt='⭐ '+score;ctx.strokeText(sTxt,VW-12,top);ctx.fillStyle='#ffd75e';ctx.fillText(sTxt,VW-12,top);
+  const sTxt='⭐ '+score;ctx.strokeText(sTxt,VW-12-SR,top);ctx.fillStyle='#ffd75e';ctx.fillText(sTxt,VW-12-SR,top);
   ctx.font='bold 14px system-ui,sans-serif';
   const left=monsters.length+queue.length,wTxt=diff==='rush'?'Boss Rush · Round '+wave:DIFF[diff].n+' · Wave '+wave+' · 👹 '+left;
-  ctx.strokeText(wTxt,VW-12,top+26);ctx.fillStyle='#fff';ctx.fillText(wTxt,VW-12,top+26);
-  const gTxt='💎 '+SAVE.gems+(runGems?' (+'+runGems+')':'');ctx.strokeText(gTxt,VW-12,top+46);ctx.fillStyle='#7ff0ff';ctx.fillText(gTxt,VW-12,top+46);
+  ctx.strokeText(wTxt,VW-12-SR,top+26);ctx.fillStyle='#fff';ctx.fillText(wTxt,VW-12-SR,top+26);
+  const gTxt='💎 '+SAVE.gems+(runGems?' (+'+runGems+')':'');ctx.strokeText(gTxt,VW-12-SR,top+46);ctx.fillStyle='#7ff0ff';ctx.fillText(gTxt,VW-12-SR,top+46);
   // boss bar
   if(boss&&boss.spawn<=0){const w=Math.min(360,VW-40),x=(VW-w)/2,y=top+(P.max>8?62:44);
     ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(x-3,y-3,w+6,18);ctx.fillStyle='#b04ae0';ctx.fillRect(x,y,w*Math.max(0,boss.hp/boss.max),12);
