@@ -575,9 +575,19 @@ function showUpgrades(){
   const opts=UPS.filter(u=>!u.ok||u.ok()).sort(()=>Math.random()-0.5).slice(0,3);
   $('upTitle').textContent='Wave '+wave+' cleared!';
   const c=$('cards');c.innerHTML='';
+  // picked on the finger lifting off the card (works while another finger is still on the joystick);
+  // taps in the first moment are ignored so a slash/shoot tap can't pick a card by accident
+  const shownAt=performance.now();let done=false;
+  c.style.opacity='0.6';setTimeout(()=>{c.style.opacity='1';},350);
   opts.forEach(u=>{const b=document.createElement('button');b.className='card';
     b.innerHTML='<div class="ic">'+u.ic+'</div><div><b>'+u.n+'</b>'+u.d+'</div>';
-    b.onclick=()=>{u.f();P.hp=Math.min(P.max,P.hp+1);state='play';showOv(null);startWave(wave+1);};
+    const choose=()=>{if(done||state!=='upgrade'||performance.now()-shownAt<350)return;done=true;
+      try{u.f();}catch(e){}
+      P.hp=Math.min(P.max,P.hp+1);state='play';showOv(null);startWave(wave+1);};
+    b.addEventListener('pointerdown',e=>{b._down=e.pointerId;});
+    b.addEventListener('pointerup',e=>{if(b._down===e.pointerId){e.preventDefault();choose();}b._down=null;});
+    b.addEventListener('pointercancel',()=>{b._down=null;});
+    b.onclick=choose;
     c.appendChild(b);});
   showOv('up');
 }
