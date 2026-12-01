@@ -243,7 +243,7 @@ const DIFF={
   easy:{n:'Easy',ic:'🌱',mon:0.75,boss:0.5,gem:1,rec:0,d:'Monsters have 25% less health. The Necromancer has 50% less health.'},
   normal:{n:'Normal',ic:'⚔️',mon:1,boss:1,gem:1,rec:5,d:'The standard hunt.'},
   hard:{n:'Hard',ic:'💀',mon:1.5,boss:1.75,gem:2,rec:15,d:'Monsters have 50% more health. The Necromancer has 75% more health. Gems are worth double.'},
-  rush:{n:'Boss Rush',ic:'👑',mon:1,boss:1,gem:1,rec:0,d:'EVENT. A random boss every round: Thornroot, Magmaborn, Nightwing or the Hollow King. Bosses start at 100 health and gain 60 more every round. Lasts until you fall.'},
+  rush:{n:'Boss Rush',ic:'👑',mon:1,boss:1,gem:1,rec:0,d:'EVENT. A random boss every round: Thornroot, Magmaborn, Nightwing or the Hollow King. Bosses start at 100 health and gain 60 more every round. From round 5 they summon elite monsters. Lasts until you fall.'},
   extreme:{n:'Extreme',ic:'☠️',mon:4,boss:3,gem:3,rec:25,berry:0.25,d:'SECRET MODE. Monsters have 4× health. The Necromancer has 3× health. From wave 10, elite monsters take over: 10× health growing 24% a wave, 2× speed, and new attacks. Red berries heal only ¼ heart. Gems are worth triple.'}
 };
 let SAVE={gems:0,total:0,mastery:{},best:{easy:0,normal:0,hard:0,extreme:0},extreme:false,owned:{sword:true,bow:true},equip:{melee:'sword',ranged:'bow'},run:null};
@@ -366,8 +366,9 @@ function startWave(n){
   SAVE.run={diff,wave:n,score,kills,hp:P.hp,max:P.max,stats:Object.assign({},stats),cd:{slash:CD.slash,dash:CD.dash},nade:P.nade,wpn:Object.assign({},WPN),m:Object.assign({},SAVE.mastery)};
   save(n>1);
 }
-function spawnMonster(type,x,y,regular){
-  const isElite=!regular&&diff==='extreme'&&wave>=10&&type!=='boss';
+function spawnMonster(type,x,y,regular,summon){
+  const isElite=(!regular&&diff==='extreme'&&wave>=10&&type!=='boss')||
+    (summon&&diff==='rush'&&wave>=5&&['slime','bat','spitter','ogre'].includes(type));  // boss rush: bosses summon elites from round 5
   const d=DEF[type],sc=1+(wave-1)*(isElite?0.24:0.12);
   if(x===undefined){
     for(let t=0;t<60;t++){
@@ -832,7 +833,7 @@ function update(dt){
         // force field: summon a wave, field breaks once every summoned monster is dead
         if(m.shield){
           if(m.wcd>0){m.wcd-=dt;if(m.wcd<=0){const ph=m.ph,pool=ph===1?['slime','bat']:ph===2?['slime','bat','spitter']:['slime','bat','spitter','ogre'];
-              m.minions=[];for(let i=0;i<2+ph*2;i++){const a=i/(2+ph*2)*6.28,s2=spawnMonster(pick(pool),m.x+Math.cos(a)*150,m.y+Math.sin(a)*150,true);collide(s2);s2.spawn=0.6;m.minions.push(s2);}
+              m.minions=[];for(let i=0;i<2+ph*2;i++){const a=i/(2+ph*2)*6.28,s2=spawnMonster(pick(pool),m.x+Math.cos(a)*150,m.y+Math.sin(a)*150,true,true);collide(s2);s2.spawn=0.6;m.minions.push(s2);}
               ftext(m.x,m.y-m.r-60,'Defeat the summons!','#9ff0ff');sfx(140,0.4,'square',0.05,-60);}}
           else if(m.minions.every(o=>!monsters.includes(o))){m.shield=false;m.openT=6+m.ph;banner='💥 FORCE FIELD BROKEN – ATTACK!';bannerT=1.6;burst(m.x,m.y,'#9ff0ff',40,380,6);shake=Math.max(shake,10);sfx(880,0.4,'triangle',0.06,-600);}}
         else{m.openT-=dt;if(m.openT<=0){m.shield=true;m.wcd=0.4;ftext(m.x,m.y-m.r-60,'🛡 Force field restored','#9ff0ff');sfx(400,0.4,'sine',0.05,500);}}}
@@ -853,7 +854,7 @@ function update(dt){
         else if(K==='night'){
           if(m.atk===0){const n=7;for(let i=0;i<n;i++){const a=a0+(i-(n-1)/2)*0.17;shots.push({x:m.x,y:m.y-20,vx:Math.cos(a)*300,vy:Math.sin(a)*300,r:9,life:3,col:'#7a4cff'});}sfx(180,0.25,'square',0.04,-90);}
           else if(m.atk===1){dark=4;banner='🌑 DARKNESS FALLS';bannerT=1.2;sfx(90,0.8,'sine',0.06,-30);}
-          else{for(let i=0;i<4;i++){const b=spawnMonster('bat',m.x+rand(-80,80),m.y+rand(-80,80),true);b.spawn=0.4;}sfx(520,0.2,'sawtooth',0.03,-200);}
+          else{for(let i=0;i<4;i++){const b=spawnMonster('bat',m.x+rand(-80,80),m.y+rand(-80,80),true,true);b.spawn=0.4;}sfx(520,0.2,'sawtooth',0.03,-200);}
           m.cd=2.2;}
         else{ // hollow king: powerful magic blasts
           const ph=m.ph,n=ph===1?3:ph===2?5:7;
