@@ -45,16 +45,6 @@ p{margin:6px 0;color:#d5e6d2;line-height:1.4}
 .pips{letter-spacing:2px;color:#ffd75e;font-size:12px}
 .buy{min-width:84px;padding:10px 8px;border:0;border-radius:10px;font-weight:800;font-size:15px;background:linear-gradient(#7fd4ff,#3a9be0);color:#08243a;cursor:pointer}
 .buy:disabled{background:#3a4a3a;color:#8fa08c;cursor:default}
-.lbtabs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
-.lbtabs button{border:2px solid #4f7a4a;background:#1d3320;color:#cfe0cc;border-radius:999px;padding:6px 11px;font-size:14px;font-weight:700;cursor:pointer}
-.lbtabs button.on{background:#ffd75e;color:#2a2000;border-color:#ffd75e}
-.lbrow{display:flex;align-items:center;gap:10px;background:#1d3320;border:2px solid #4f7a4a;border-radius:12px;padding:8px 12px;margin:6px 0;text-align:left;font-size:15px}
-.lbrow.me{border-color:#ffd75e;background:#33401d}
-.lbrow .rk{width:34px;font-weight:900;color:#ffd75e;text-align:center}
-.lbrow .pid{flex:1;font-family:ui-monospace,Menlo,monospace;font-weight:800;letter-spacing:2px;color:#fff}
-.lbrow .pid small{font-family:system-ui,sans-serif;letter-spacing:0;color:#9fffa0;font-weight:700;margin-left:6px}
-.lbrow .wv{color:#cfe0cc;font-size:13px;min-width:58px;text-align:right}
-.lbrow .sc{font-weight:900;color:#ffd75e;min-width:70px;text-align:right}
 .dcard{border-width:3px}
 .dcard.easy{border-color:#5fd36a}.dcard.normal{border-color:#ffd75e}.dcard.hard{border-color:#ff5a5a}.dcard.extreme{border-color:#c04cff;background:#2a1636;box-shadow:0 0 18px rgba(192,76,255,.35)}.dcard.rush{border-color:#ffd75e;background:linear-gradient(135deg,#3a2a10,#1d3320);box-shadow:0 0 16px rgba(255,215,94,.3)}.dcard.locked{border-style:dashed;border-color:#555;background:#1a1a1a;color:#888;cursor:default}
 .warn{color:#ff9a7a;font-weight:700}
@@ -124,7 +114,6 @@ img.emo{width:1.15em;height:1.15em;vertical-align:-0.22em;display:inline-block;p
   <button class="btn" id="playB">⚔️ NEW HUNT</button>
   <button class="btn alt" id="shopB">⭐ MASTERY</button>
   <button class="btn alt" id="armB">⚔️ ARMORY &amp; HUNTERS</button>
-  <button class="btn alt" id="lbB">🏆 LEADERBOARD</button>
   <details class="ctrl"><summary>How to play</summary>
     <p>Slimes, bats, spitters and ogres have overrun the forest. Hunt them down, survive the waves, and defeat the Necromancer every 5th wave. Hit the big berry trees with your sword: red berries heal, golden berries make you attack twice as fast for 5 seconds.</p>
     <p>Collect 💎 gems while you hunt and spend them on permanent Mastery upgrades.</p>
@@ -162,15 +151,6 @@ img.emo{width:1.15em;height:1.15em;vertical-align:-0.22em;display:inline-block;p
   <p class="small">Pick your hunter, then unlock and equip their weapons with gems. Mastery bonuses add on top.</p>
   <div class="scroll" id="arows"></div>
   <button class="btn ghost" id="armBack">← Back</button>
-</div></div>
-
-<div class="ov" id="lb"><div class="panel">
-  <h2>🏆 Leaderboard</h2>
-  <div class="stat"><span class="chip">🆔 Your player ID: <b id="lbMe">------</b></span></div>
-  <div class="lbtabs" id="lbTabs"></div>
-  <p class="small" id="lbMsg"></p>
-  <div class="scroll" id="lbRows"></div>
-  <button class="btn ghost" id="lbBack">← Back</button>
 </div></div>
 
 <div class="ov" id="shop"><div class="panel">
@@ -357,8 +337,6 @@ SAVE.mastery=SAVE.mastery&&typeof SAVE.mastery==='object'?SAVE.mastery:{};SAVE.b
 for(const m of MASTERY)SAVE.mastery[m.id]=Math.min(MMAX,Math.max(0,SAVE.mastery[m.id]|0));
 for(const k in DIFF)SAVE.best[k]=SAVE.best[k]|0;
 SAVE.owned=Object.assign({sword:true,bow:true},SAVE.owned||{});SAVE.equip=Object.assign({melee:'sword',ranged:'bow',rmelee:'wwblade',rranged:'wwbow'},SAVE.equip||{});
-if(typeof SAVE.pid!=='string'||!/^[A-Z]{6}$/.test(SAVE.pid)){let p='';const L='ABCDEFGHJKLMNPQRSTUVWXYZ';for(let i=0;i<6;i++)p+=L[Math.floor(Math.random()*L.length)];SAVE.pid=p;}
-SAVE.lb=SAVE.lb&&typeof SAVE.lb==='object'?SAVE.lb:{};
 SAVE.hunters=Object.assign({hunter:true},SAVE.hunters||{});if(SAVE.hunters.ranger)Object.assign(SAVE.owned,{wwblade:true,wwbow:true});if(!SAVE.hunters[SAVE.hunter])SAVE.hunter='hunter';
 if(!SAVE.owned[SAVE.equip.rmelee])SAVE.equip.rmelee='wwblade';if(!SAVE.owned[SAVE.equip.rranged])SAVE.equip.rranged='wwbow';
 if(!SAVE.owned[SAVE.equip.melee])SAVE.equip.melee='sword';if(!SAVE.owned[SAVE.equip.ranged])SAVE.equip.ranged='bow';
@@ -456,7 +434,6 @@ function newGame(d,snap){
   buildWorld();startWave(snap?snap.wave:1);
 }
 function startWave(n){
-  if(n>1)lbPost(score,n-1);
   if(n>1&&P&&P.hp>0&&mlv('wind')>0){const h=Math.ceil(mlv('wind')/2);if(P.hp<P.max){P.hp=Math.min(P.max,P.hp+h);ftext(P.x,P.y-40,'🌬️ +'+h+' ❤','#9fffa0');}}
   wave=n;clearing=false;banner=(n%5===0)?'⚠ WAVE '+n+' – THE NECROMANCER ⚠':'WAVE '+n;bannerT=2.2;
   if(diff==='extreme'&&n===10){banner='☠ WAVE 10 – THE ELITES ARRIVE ☠';bannerT=3.2;}
@@ -567,7 +544,7 @@ function screenToWorld(sx,sy){return{x:(sx-VW/2)/ZOOM+camX,y:(sy-VH/2)/ZOOM+camY
 // ---------- UI ----------
 const $=id=>document.getElementById(id);
 function showOv(id){$('setB').classList.toggle('show',id==='menu');{const mb=$('muteB');mb.classList.toggle('show',id==='menu'||!id||id==='paused');mb.classList.toggle('inplay',!id);
-   const fb=$('fsB');fb.classList.toggle('show',FS_OK&&(id==='menu'||!id||id==='paused'));fb.classList.toggle('inplay',!id);}for(const o of ['menu','diff','shop','armory','lb','settings','up','over','paused'])$(o).classList.toggle('show',o===id);
+   const fb=$('fsB');fb.classList.toggle('show',FS_OK&&(id==='menu'||!id||id==='paused'));fb.classList.toggle('inplay',!id);}for(const o of ['menu','diff','shop','armory','settings','up','over','paused'])$(o).classList.toggle('show',o===id);
   const playing=!id;$('pad').classList.toggle('show',playing&&TOUCH);$('pauseB').style.display=playing?'block':'none';}
 function audioOn(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}try{AC&&AC.resume();}catch(e){}}
 function startRun(d,snap){audioOn();newGame(d,snap);state='play';showOv(null);}
@@ -631,75 +608,6 @@ function refreshArmory(){
     row.appendChild(bt);box.appendChild(row);}
 }
 $('armB').onclick=()=>{refreshArmory();showOv('armory');};
-// ---------- online leaderboard ----------
-const LB={db:null,uid:null,rows:[],state:'wait',tab:'extreme',busy:false,again:false,timer:null};
-const LBD=['extreme','hard','normal','easy','rush'];
-function lbPost(sc,wv){
-  sc=Math.floor(+sc||0);if(sc<=0||!diff)return;
-  const cur=SAVE.lb[diff];
-  if(cur&&cur.s>=sc)return;
-  SAVE.lb[diff]={s:sc,w:wv|0,h:HUNTER==='ranger'?'r':'h'};
-  lbPush();
-}
-function lbFromBest(){  // older best scores (before the leaderboard) count too
-  let ch=false;for(const k of LBD){const b=SAVE.best[k]|0;if(b>0&&(!SAVE.lb[k]||SAVE.lb[k].s<b)){SAVE.lb[k]={s:b,w:0,h:''};ch=true;}}
-  if(ch)save(false);return ch;
-}
-async function lbPush(){
-  if(!LB.db||!LB.uid)return;
-  if(LB.busy){LB.again=true;return;}
-  LB.busy=true;
-  try{const body={pid:SAVE.pid,t:Date.now()};
-    for(const k of LBD){const e=SAVE.lb[k];if(e&&e.s>0){body['s_'+k]=e.s;body['w_'+k]=e.w|0;body['h_'+k]=e.h||'';}}
-    await LB.db.collection('scores').doc(LB.uid).set(body);
-  }catch(e){if(e&&e.code==='invalid_argument'){LB.ro=true;renderLB();}}
-  LB.busy=false;if(LB.again){LB.again=false;lbPush();}
-}
-function renderLB(){
-  $('lbMe').textContent=SAVE.pid;
-  const tabs=$('lbTabs');tabs.innerHTML='';
-  for(const k of LBD){if(k==='extreme'&&!SAVE.extreme&&!LB.rows.some(r=>r['s_extreme']>0))continue;
-    const b=document.createElement('button');b.textContent=DIFF[k].ic+' '+DIFF[k].n;if(k===LB.tab)b.className='on';
-    b.onclick=()=>{LB.tab=k;renderLB();};tabs.appendChild(b);}
-  const box=$('lbRows'),msg=$('lbMsg');box.innerHTML='';
-  if(LB.state==='off'){msg.textContent='🌐 The online leaderboard works when you play Hollowwood Hunter on Claude. Here are your own best scores:';}
-  else if(LB.state==='wait'){msg.textContent='Loading scores…';}
-  else if(LB.state==='slow'){msg.textContent="Can't reach the leaderboard yet. Your scores are saved and will show up when it connects.";}
-  else msg.textContent=LB.ro?'You can see the board, but your scores can\'t be posted from this account yet. Ask the game owner to give you Contributor or Editor access.':'Top hunters · your best run in each mode posts automatically.';
-  let rows=LB.rows.map(r=>({pid:/^[A-Z]{6}$/.test(r.pid)?r.pid:'??????',s:Math.floor(+r['s_'+LB.tab]||0),w:Math.floor(+r['w_'+LB.tab]||0),h:r['h_'+LB.tab],me:r._id===LB.uid}));
-  const mine=SAVE.lb[LB.tab];
-  if(LB.state!=='on'){rows=mine&&mine.s>0?[{pid:SAVE.pid,s:mine.s,w:mine.w,h:mine.h,me:true}]:[];}
-  else if(!rows.some(r=>r.me)&&mine&&mine.s>0)rows.push({pid:SAVE.pid,s:mine.s,w:mine.w,h:mine.h,me:true});
-  rows=rows.filter(r=>r.s>0).sort((a,b)=>b.s-a.s).slice(0,100);
-  if(!rows.length){const p=document.createElement('p');p.className='small';p.textContent='No scores here yet. Be the first!';box.appendChild(p);return;}
-  rows.forEach((r,i)=>{const d=document.createElement('div');d.className='lbrow'+(r.me?' me':'');
-    const rk=document.createElement('span');rk.className='rk';rk.textContent=i===0?'🥇':i===1?'🥈':i===2?'🥉':'#'+(i+1);
-    const pid=document.createElement('span');pid.className='pid';pid.textContent=(r.h==='r'?'🌿 ':r.h==='h'?'🛡️ ':'')+r.pid;
-    if(r.me){const y=document.createElement('small');y.textContent='YOU';pid.appendChild(y);}
-    const wv=document.createElement('span');wv.className='wv';wv.textContent=r.w>0?(LB.tab==='rush'?'Round ':'Wave ')+r.w:'';
-    const sc=document.createElement('span');sc.className='sc';sc.textContent='⭐ '+r.s.toLocaleString();
-    d.append(rk,pid,wv,sc);box.appendChild(d);});
-}
-$('lbB').onclick=()=>{LB.tab=SAVE.extreme?'extreme':'normal';renderLB();showOv('lb');};
-$('lbBack').onclick=()=>{refreshHome();showOv('menu');};
-lbFromBest();
-(async()=>{
-  try{
-    if(!window.claude||typeof window.claude.use!=='function'){LB.state='off';return;}
-    const db=await window.claude.use('db');if(!db){LB.state='off';renderLB();return;}
-    const u=await window.claude.use('user');const id=u?await u.id():null;
-    LB.db=db;LB.uid=id;
-    if(u&&typeof u.can==='function'){try{const c=await u.can('data.write');if(c===false&&!(await u.isOwner()))LB.ro=true;}catch(e){}}
-    LB.timer=setTimeout(()=>{if(LB.state==='wait'){LB.state='slow';renderLB();}},10000);
-    db.collection('scores').onSnapshot(snap=>{
-      LB.rows=snap.docs.filter(d=>d.exists).map(d=>Object.assign({_id:d.id},d.data()));
-      if(!snap.metadata.fromCache){clearTimeout(LB.timer);LB.state='on';}
-      else if(LB.state==='wait')LB.state='on';
-      renderLB();
-    },()=>{clearTimeout(LB.timer);LB.state='slow';renderLB();});
-    if(id&&!LB.ro)lbPush();
-  }catch(e){LB.state='off';try{renderLB();}catch(_){}}
-})();
 // ---------- export / import codes ----------
 function ck(str){let h=0;for(let i=0;i<str.length;i++)h=(h*31+str.charCodeAt(i))>>>0;return (h%1679616).toString(36).padStart(4,'0');}
 function makeCode(){const b=btoa(unescape(encodeURIComponent(JSON.stringify(SAVE))));return 'HWH1-'+b+'-'+ck(b);}
@@ -820,7 +728,6 @@ function showUpgrades(){
 function gameOver(){
   state='over';
   const isBest=score>SAVE.best[diff];if(isBest)SAVE.best[diff]=score;
-  lbPost(score,wave);
   SAVE.run=null;save(true);
   $('overStats').innerHTML='<span class="chip">'+DIFF[diff].ic+' '+DIFF[diff].n+'</span><br><br>Wave reached: <b>'+wave+'</b><br>Monsters hunted: <b>'+kills+'</b><br>Score: <b>'+score+'</b>'+(isBest?' 🏆 New best!':'')+
     '<br>Best ('+DIFF[diff].n+'): <b>'+SAVE.best[diff]+'</b><br><br>💎 Gems this hunt: <b>+'+runGems+'</b> · Total: <b id="overGems">'+SAVE.gems+'</b>';
