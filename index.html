@@ -193,7 +193,7 @@ addEventListener('resize',resize);resize();
 const TOUCH=('ontouchstart' in window)||navigator.maxTouchPoints>0;
 document.getElementById('ctrlText').innerHTML=TOUCH
  ? '🕹️ <b>Drag anywhere on the left</b> to move<br>⚔️ <b>Slash</b> – sword swing (auto-aims, blocks spit)<br>🏹 <b>Shoot</b> – arrows at the nearest monster (hold to keep firing)<br>💨 <b>Dash</b> – quick dodge, you\'re invincible mid-dash<br>💣 <b>Grenade</b> – unlock it as an upgrade, then throw a big blast'
- : '<b>WASD / Arrows</b> move · <b>Space / J</b> slash<br><b>K</b> or <b>click</b> shoot (click aims at cursor)<br><b>Shift / L</b> dash · <b>E</b> Spirit Arrows (Ranger) · <b>G</b> grenade (once unlocked) · <b>P / Esc</b> pause';
+ : '<b>WASD / Arrows</b> move · <b>Space / J</b> slash<br><b>K</b> or <b>click</b> shoot (click aims at cursor)<br><b>Shift / L</b> dash · <b>E</b> ability (Bolt Volley / Spirit Arrows) · <b>G</b> grenade (once unlocked) · <b>P / Esc</b> pause';
 
 const WORLD=2000;
 const SPR={sword:new Image(),bow:new Image(),twin:new Image(),alpha:new Image(),hammer:new Image(),heavy:new Image()};
@@ -274,7 +274,7 @@ const WEAPONS=[
   {id:'heavy',slot:'ranged',ic:'💥',n:'Heavy Barrel Crossbow',d:'Fires a 3-bolt burst · 2 base damage per bolt · 2s cooldown · knocks monsters back',cost:3000},
 ];
 const HUNTERS=[
-  {id:'hunter',ic:'🛡️',n:'The Hunter',d:'Sword and crossbow fighter. Uses the Armory weapons.',cost:0},
+  {id:'hunter',ic:'🛡️',n:'The Hunter',d:'Sword and crossbow fighter. Ability: 🎯 Bolt Volley, a fan of 7 heavy bolts that knock monsters back (10s cooldown).',cost:0},
   {id:'ranger',ic:'🌲',n:'Wildwood Ranger',d:'Forest ranger with her own blade and bow. Ability: 🌟 Spirit Arrows, a ring of 12 glowing arrows (10s cooldown).',cost:5000}];
 const ABIL_CD=10;
 let HUNTER='hunter';
@@ -366,6 +366,7 @@ function newGame(d,snap){
   HUNTER=(snap&&snap.hunter)||SAVE.hunter||'hunter';
   WPN=snap&&snap.wpn?Object.assign({},snap.wpn):HUNTER==='ranger'?{melee:SAVE.equip.rmelee,ranged:SAVE.equip.rranged}:{melee:SAVE.equip.melee,ranged:SAVE.equip.ranged};
   P.abilCd=0;
+  try{const bb=document.getElementById('bAbil');bb.firstChild.textContent=HUNTER==='ranger'?'🌟':'🎯';bb.querySelector('span').textContent=HUNTER==='ranger'?'SPIRIT':'VOLLEY';bb.style.borderColor=HUNTER==='ranger'?'#5fffd0':'#ffd68a';}catch(e){}
   if(WPN.melee==='wwblade'){stats.slash=2;CD.slash=0.6;}
   if(WPN.melee==='sblade'){stats.slash=4;CD.slash=0.55;stats.range=82;}
   if(WPN.ranged==='wwbow'){stats.arrow=2;stats.rate=0.75;}
@@ -812,6 +813,12 @@ function explode(x,y){
   shake=Math.max(shake,22);
   sfx(70,0.7,'sawtooth',0.09,-40);sfx(140,0.4,'square',0.05,-100);
 }
+function boltVolley(){
+  P.abilCd=ABIL_CD;const a0=aimAngle(),n=7,dmg=stats.arrow+1;P.face=a0;P.bowT=0.7;
+  for(let i=0;i<n;i++){const a=a0+(i-(n-1)/2)*0.12;arrows.push({x:P.x+Math.cos(a)*18,y:P.y+Math.sin(a)*18,vx:Math.cos(a)*720,vy:Math.sin(a)*720,life:1.1,pierce:1,hitSet:new Set(),heavy:true,dmg});}
+  burst(P.x+Math.cos(a0)*30,P.y+Math.sin(a0)*30-10,'#ffd68a',14,240,4);shake=Math.max(shake,7);
+  sfx(240,0.15,'sawtooth',0.06,-150);sfx(160,0.25,'square',0.04,-80);
+}
 function spiritArrows(){
   P.abilCd=ABIL_CD;const n=WPN.ranged==='sbow'?16:12,dmg=stats.arrow+1;
   for(let i=0;i<n;i++){const a=i/n*Math.PI*2;arrows.push({x:P.x+Math.cos(a)*16,y:P.y+Math.sin(a)*16-10,vx:Math.cos(a)*620,vy:Math.sin(a)*620,life:1.2,pierce:2,hitSet:new Set(),spirit:true,dmg});}
@@ -838,7 +845,7 @@ function update(dt){
     P.moving=ml>0.1;
     if(P.moving){P.dx=mx/ml;P.dy=my/ml;if(P.slashT<=0&&P.shootCd<stats.rate-0.25)P.face=Math.atan2(my,mx);const st0=Math.floor(P.walk/Math.PI);P.walk+=dt*ml*10;
       if(Math.floor(P.walk/Math.PI)!==st0&&P.dashT<=0){for(let i=0;i<4;i++)parts.push({x:P.x+rand(-8,8),y:P.y+14,vx:rand(-30,30)-P.dx*40,vy:rand(-25,-5),life:0.4,max:0.4,col:'rgba(210,190,140,.7)',sz:rand(2,4)});sfx(160+Math.random()*40,0.03,'triangle',0.012);}}
-    if(abilQ&&HUNTER==='ranger'&&P.abilCd<=0)spiritArrows();
+    if(abilQ&&P.abilCd<=0)(HUNTER==='ranger'?spiritArrows:boltVolley)();
     abilQ=false;
     if(nadeQ&&P.nade&&P.nadeCd<=0)throwNade();
     nadeQ=false;
@@ -1047,7 +1054,7 @@ function update(dt){
   if(clearing&&state==='play'){clearT-=dt;if(clearT<=0)showUpgrades();}
 
   // touch button cooldown look
-  if(TOUCH){cdBtn(bSlash,P.slashCd,CD.slash);cdBtn(bShoot,P.shootCd,stats.rate);cdBtn(bDash,P.dashCd,CD.dash);bNade.style.display=P.nade?'flex':'none';if(P.nade)cdBtn(bNade,P.nadeCd,NADE_CD);bAbil.style.display=HUNTER==='ranger'?'flex':'none';if(HUNTER==='ranger')cdBtn(bAbil,P.abilCd,ABIL_CD);}
+  if(TOUCH){cdBtn(bSlash,P.slashCd,CD.slash);cdBtn(bShoot,P.shootCd,stats.rate);cdBtn(bDash,P.dashCd,CD.dash);bNade.style.display=P.nade?'flex':'none';if(P.nade)cdBtn(bNade,P.nadeCd,NADE_CD);bAbil.style.display='flex';cdBtn(bAbil,P.abilCd,ABIL_CD);}
 }
 
 // ---------- drawing ----------
@@ -1435,7 +1442,7 @@ function drawHUD(L,R,T,B){
   if(bannerT>0){ctx.globalAlpha=Math.min(1,bannerT*2);ctx.textAlign='center';ctx.textBaseline='middle';
     const fs=Math.min(40,VW/12);ctx.font='900 '+fs+'px system-ui,sans-serif';ctx.lineWidth=6;ctx.strokeStyle='rgba(0,0,0,.7)';
     ctx.strokeText(banner,VW/2,VH*0.32);ctx.fillStyle='#ffd75e';ctx.fillText(banner,VW/2,VH*0.32);ctx.globalAlpha=1;}
-  if(!TOUCH){const items=[['⚔️','Space',P.slashCd,CD.slash],['🏹','K',P.shootCd,stats.rate],['💨','Shift',P.dashCd,CD.dash]];if(HUNTER==='ranger')items.push(['🌟','E',P.abilCd,ABIL_CD]);if(P.nade)items.push(['💣','G',P.nadeCd,NADE_CD]);
+  if(!TOUCH){const items=[['⚔️','Space',P.slashCd,CD.slash],['🏹','K',P.shootCd,stats.rate],['💨','Shift',P.dashCd,CD.dash]];items.push([HUNTER==='ranger'?'🌟':'🎯','E',P.abilCd,ABIL_CD]);if(P.nade)items.push(['💣','G',P.nadeCd,NADE_CD]);
     items.forEach((it,i)=>{const cx=40+i*62,cy=VH-44,r=24,p=it[2]>0?Math.min(1,it[2]/it[3]):0;
       ctx.fillStyle='rgba(20,30,20,.55)';ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fill();
       ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='22px sans-serif';ctx.fillStyle='#fff';ctx.fillText(it[0],cx,cy);
