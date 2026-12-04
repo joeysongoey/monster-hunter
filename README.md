@@ -13,3 +13,7 @@ Open `index.html` in a browser, or turn on GitHub Pages (Settings → Pages → 
 **Phone:** drag on the left side to move · ⚔️ Slash · 🏹 Shoot (hold to keep firing) · 💨 Dash · 💣 Grenade (once unlocked)
 
 **Computer:** WASD / arrow keys to move · Space or J to slash · K or click to shoot · Shift or L to dash · G for grenade · P or Esc to pause
+
+## Credits
+
+Game and art direction by Dallas. Emoji images are [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) by Microsoft, used under the MIT License.
