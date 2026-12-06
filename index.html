@@ -508,7 +508,8 @@ function spawnMonster(type,x,y,regular,summon){
   // elites: 10x their regular version's Normal health
   m.hp=m.max=Math.max(1,Math.round(m.hp*(type==='boss'?DIFF[diff].boss:m.elite?10:DIFF[diff].mon)));
   if(type==='rboss')m.hp=m.max=100+60*(wave-1);
-  if(type==='boss'&&m.kind&&diff==='extreme')m.hp=m.max=Math.round(500*(1+(wave/5-1)*0.6));  // Teraganium bosses on Extreme: 500 health at wave 5  // boss rush: 100 health, +60 every round
+  if(type==='boss'&&m.kind&&diff==='extreme')m.hp=m.max=Math.round(500*(1+(wave/5-1)*0.6));
+  if(type==='boss'&&m.kind==='tbat')m.hp=m.max=Math.round(m.max*1.5);  // the bat gets 50% more health  // Teraganium bosses on Extreme: 500 health at wave 5  // boss rush: 100 health, +60 every round
   if(diff==='extreme'&&type!=='boss'&&type!=='rboss'){m.spd*=1.2;if(wave>=10)m.dmg+=1;}  // Extreme: 20% faster, +1 damage from wave 10
   monsters.push(m);
   return m;
@@ -909,8 +910,8 @@ function doDash(){
 // ---------- Teraganium bosses ----------
 function infect(c){c.terra=true;c.hp=c.max=Math.ceil(c.max*2);c.spd*=1.15;}
 function applyPoison(t){if(P.hp<=0||P.dashT>0)return;if(!(P.pois>0))ftext(P.x,P.y-44,'☠ POISONED','#7dff6a');P.pois=Math.max(P.pois||0,t);}
-function tspawn(m,type,n,launch){for(let i=0;i<n;i++){if(monsters.length>=70)break;const a=rand(0,Math.PI*2);
-  const c=spawnMonster(type,m.x+Math.cos(a)*(m.r+14),m.y+Math.sin(a)*(m.r+14));c.spawn=0.35;if(launch){c.kx=Math.cos(a)*320;c.ky=Math.sin(a)*320;}collide(c);if(m.hp<m.max/2)infect(c);}}
+function tspawn(m,type,n,launch,inf){for(let i=0;i<n;i++){if(monsters.length>=70)break;const a=rand(0,Math.PI*2);
+  const c=spawnMonster(type,m.x+Math.cos(a)*(m.r+14),m.y+Math.sin(a)*(m.r+14));c.spawn=0.35;if(launch){c.kx=Math.cos(a)*320;c.ky=Math.sin(a)*320;}collide(c);if(inf||m.hp<m.max/2)infect(c);}}
 function tshot(m,a,sp,o){shots.push(Object.assign({x:m.x,y:m.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:9,life:4,col:'#6dff5a'},o||{}));}
 function twarn(x,y,r,w,o){tw.push(Object.assign({x:clamp(x,40,WORLD-40),y:clamp(y,40,WORLD-40),r,w,wmax:w,dmg:1},o||{}));}
 function tcharge(m){if(!m.chg){m.chg=1;m.chT=1;sfx(330,0.9,'triangle',0.035,300);return false;}if(m.chT>0)return false;m.chg=0;return true;}
@@ -932,11 +933,15 @@ function tbossAI0(m,dt,dx,dy,d,ux,uy){
   }
   if(K==='tbat'){
     if(d<m.r+P.r-2&&P.inv<=0)applyPoison(15);
-    if(m.cd<=0&&tcharge(m)){m.phase=(m.phase+1)%2;
-      if(m.phase===0){tspawn(m,'bat',Math.min(8,(rage?4:3)+Math.floor(wave/10)));sfx(600,0.2,'square',0.04,300);}
-      else{const n=rage?14:10;for(let i=0;i<n;i++)tshot(m,i/n*Math.PI*2+m.t,230,{r:7,col:'#7dffd0'});ftext(m.x,m.y-m.r-30,'SHARD SCREECH!','#7dffd0');sfx(900,0.25,'sawtooth',0.04,-400);}
+    if(m.st==='dive'){if(m.stT<=0)m.st='walk';m.trl=(m.trl||0)-dt;if(m.trl<=0){m.trl=0.3;tox.push({x:m.x,y:m.y,r:36,life:3,max:3,cloud:1});}return [m.cx*DEF.bat.spd*3,m.cy*DEF.bat.spd*3];}
+    if(m.cd<=0&&tcharge(m)){m.phase=(m.phase+1)%3;
+      if(m.phase===0){tspawn(m,'bat',Math.min(12,(rage?7:6)+Math.floor(wave/10)),false,true);sfx(600,0.2,'square',0.04,300);}
+      else if(m.phase===1){const n=rage?14:10;for(let i=0;i<n;i++)tshot(m,i/n*Math.PI*2+m.t,230,{r:7,col:'#7dffd0'});ftext(m.x,m.y-m.r-30,'SHARD SCREECH!','#7dffd0');sfx(900,0.25,'sawtooth',0.04,-400);
+        for(const o of monsters){if(o===m||o.buffed||o.type==='boss')continue;o.buffed=true;o.hp=Math.ceil(o.hp*1.7);o.max=Math.ceil(o.max*1.7);o.spd*=1.7;o.dmg=Math.ceil(o.dmg*1.7);ftext(o.x,o.y-o.r-10,'BUFFED!','#ffb43a');}}
+      else{m.st='dive';m.stT=0.8;m.cx=ux;m.cy=uy;ftext(m.x,m.y-m.r-30,'DIVE BOMB!','#7dffd0');sfx(500,0.4,'sawtooth',0.05,-300);}
       m.cd=rage?2.2:3;}
     m.charging=d>380;sp=m.charging?DEF.bat.spd*2:DEF.bat.spd*0.75;
+    if(m.charging){m.trl=(m.trl||0)-dt;if(m.trl<=0){m.trl=0.45;tox.push({x:m.x,y:m.y,r:32,life:3,max:3,cloud:1});}}
     return [ux*sp+Math.cos(m.t*3)*40,uy*sp+Math.sin(m.t*2.6)*40];
   }
   if(K==='talpha'){
@@ -1491,7 +1496,8 @@ function render(){
     ctx.globalAlpha=0.7*a;ctx.fillStyle='#9dff6a';for(let k=0;k<3;k++){const bx=t.x+Math.cos(k*2.1+t.life)*t.r*0.5,byy=t.y+Math.sin(k*2.1+t.life*1.3)*t.r*0.3;ctx.beginPath();ctx.arc(bx,byy,3+((t.life*3+k)%1)*3,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;}
   for(const t of tw){const k=Math.max(0,1-t.w/t.wmax);ctx.strokeStyle='rgba(95,255,154,.85)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(t.x,t.y,t.r,0,Math.PI*2);ctx.stroke();
     ctx.fillStyle='rgba(95,255,154,'+(0.12+0.3*k)+')';ctx.beginPath();ctx.arc(t.x,t.y,t.r*k,0,Math.PI*2);ctx.fill();}
-  for(const m of monsters){if(m.terra){ctx.fillStyle='rgba(95,255,120,.28)';ctx.beginPath();ctx.ellipse(m.x,m.y+m.r*0.6,m.r*1.3,m.r*0.5,0,0,Math.PI*2);ctx.fill();}
+  for(const m of monsters){if(m.buffed){ctx.strokeStyle='rgba(255,180,58,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(m.x,m.y+m.r*0.6,m.r*1.2,m.r*0.45,0,0,Math.PI*2);ctx.stroke();}
+    if(m.terra){ctx.fillStyle='rgba(95,255,120,.28)';ctx.beginPath();ctx.ellipse(m.x,m.y+m.r*0.6,m.r*1.3,m.r*0.5,0,0,Math.PI*2);ctx.fill();}
     if(m.type==='boss'&&m.kind==='togre'&&m.st==='smash'){const k=Math.max(0,1-m.stT);ctx.strokeStyle='rgba(255,120,80,.9)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(m.x,m.y,130,0,Math.PI*2);ctx.stroke();
       ctx.fillStyle='rgba(255,90,60,'+(0.1+0.25*k)+')';ctx.beginPath();ctx.arc(m.x,m.y,130*k,0,Math.PI*2);ctx.fill();}}
   if(P.pois>0){ctx.strokeStyle='rgba(110,255,90,'+(0.55+0.3*Math.sin(Date.now()/120))+')';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(P.x,P.y+12,22,9,0,0,Math.PI*2);ctx.stroke();}
