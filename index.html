@@ -506,7 +506,8 @@ function spawnMonster(type,x,y,regular,summon){
   m.cd2=rand(0.5,1.5);m.bcd=rand(1.5,3);
   // elites: 10x their regular version's Normal health
   m.hp=m.max=Math.max(1,Math.round(m.hp*(type==='boss'?DIFF[diff].boss:m.elite?10:DIFF[diff].mon)));
-  if(type==='rboss')m.hp=m.max=100+60*(wave-1);  // boss rush: 100 health, +60 every round
+  if(type==='rboss')m.hp=m.max=100+60*(wave-1);
+  if(type==='boss'&&m.kind&&diff==='extreme')m.hp=m.max=Math.round(500*(1+(wave/5-1)*0.6));  // Teraganium bosses on Extreme: 500 health at wave 5  // boss rush: 100 health, +60 every round
   monsters.push(m);
   return m;
 }
