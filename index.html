@@ -468,7 +468,7 @@ function startWave(n){
     save(n>1);return;
   }
   if(n%5===0){queue.push('boss');for(let i=0;i<2+n/5;i++)queue.push('slime');}
-  const count=3+n*2;
+  const count=Math.round((3+n*2)*(diff==='extreme'?1.5:1));  // Extreme: 50% more monsters
   for(let i=0;i<count;i++){
     const pool=['slime','slime'];
     if(n>=2)pool.push('bat','bat');
@@ -509,6 +509,7 @@ function spawnMonster(type,x,y,regular,summon){
   m.hp=m.max=Math.max(1,Math.round(m.hp*(type==='boss'?DIFF[diff].boss:m.elite?10:DIFF[diff].mon)));
   if(type==='rboss')m.hp=m.max=100+60*(wave-1);
   if(type==='boss'&&m.kind&&diff==='extreme')m.hp=m.max=Math.round(500*(1+(wave/5-1)*0.6));  // Teraganium bosses on Extreme: 500 health at wave 5  // boss rush: 100 health, +60 every round
+  if(diff==='extreme'&&type!=='boss'&&type!=='rboss'){m.spd*=1.2;if(wave>=10)m.dmg+=1;}  // Extreme: 20% faster, +1 damage from wave 10
   monsters.push(m);
   return m;
 }
@@ -994,8 +995,8 @@ function update(dt){
   // spawning
   if(queue.length){
     spawnT-=dt;
-    const cap=10+wave*1.5;
-    if(spawnT<=0&&monsters.length<cap){{const qt=queue.shift();if(qt==='ogreM'||qt==='ogreX'){const o=spawnMonster('ogre');o.xbow=qt==='ogreX';}else spawnMonster(qt);}spawnT=Math.max(0.3,1.1-wave*0.05);}
+    const cap=(10+wave*1.5)*(diff==='extreme'?1.5:1);
+    if(spawnT<=0&&monsters.length<cap){{const qt=queue.shift();if(qt==='ogreM'||qt==='ogreX'){const o=spawnMonster('ogre');o.xbow=qt==='ogreX';}else spawnMonster(qt);}spawnT=Math.max(0.3,1.1-wave*0.05)*(diff==='extreme'?0.65:1);}
   }
 
   // monsters
