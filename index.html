@@ -477,6 +477,7 @@ function startWave(n){
     if(n>=7)pool.push('ogre','spitter','bat');
     queue.push(pick(pool));
   }
+  if(diff==='extreme'&&n>=10){queue.push('ogreM','ogreX');if(n>=15&&n%5===0)queue.push('bat');}  // Extreme: elite ogre + crossbow ogre squad, bat bodyguard on boss waves
   spawnT=0.8;
   sfx(330,0.15,'triangle',0.05,200);
   SAVE.run={diff,wave:n,score,kills,hp:P.hp,max:P.max,stats:Object.assign({},stats),cd:{slash:CD.slash,dash:CD.dash},nade:P.nade,wpn:Object.assign({},WPN),hunter:HUNTER,m:Object.assign({},SAVE.mastery)};
@@ -959,6 +960,7 @@ function tbossAI0(m,dt,dx,dy,d,ux,uy){
   return [ux*sp,uy*sp];
 }
 function update(dt){
+  if(P){P.vx=(P.x-(P.lx===undefined?P.x:P.lx))/Math.max(dt,0.001);P.vy=(P.y-(P.ly===undefined?P.y:P.ly))/Math.max(dt,0.001);P.lx=P.x;P.ly=P.y;}
   // timers
   const hs=P.haste>0?2:1;P.haste-=dt;P.slashCd-=dt*hs;P.abilCd-=dt;P.shootCd-=dt*hs;P.bowT-=dt;P.nadeCd-=dt;P.dashCd-=dt;P.slashT-=dt;P.inv-=dt;
   if(bannerT>0)bannerT-=dt;
@@ -993,7 +995,7 @@ function update(dt){
   if(queue.length){
     spawnT-=dt;
     const cap=10+wave*1.5;
-    if(spawnT<=0&&monsters.length<cap){spawnMonster(queue.shift());spawnT=Math.max(0.3,1.1-wave*0.05);}
+    if(spawnT<=0&&monsters.length<cap){{const qt=queue.shift();if(qt==='ogreM'||qt==='ogreX'){const o=spawnMonster('ogre');o.xbow=qt==='ogreX';}else spawnMonster(qt);}spawnT=Math.max(0.3,1.1-wave*0.05);}
   }
 
   // monsters
@@ -1018,7 +1020,8 @@ function update(dt){
     else if(m.type==='ogre'&&m.xbow){
       // crossbow ogre: keeps its distance, aims (red line), fires a heavy bolt
       m.cd-=dt;
-      if(m.st==='aim'){m.stT-=dt;m.cx=ux;m.cy=uy;if(m.stT<=0){const a=Math.atan2(m.cy,m.cx);
+      if(m.st==='aim'){m.stT-=dt;m.cx=ux;m.cy=uy;if(m.stT<=0){let a=Math.atan2(m.cy,m.cx);
+          if(diff==='extreme'){const tt=d/480,tx=P.x+(P.vx||0)*tt*0.75,ty=P.y+(P.vy||0)*tt*0.75;a=Math.atan2(ty-m.y,tx-m.x);}  // Extreme: leads its shot
           shots.push({x:m.x+m.cx*30,y:m.y-14+m.cy*30,vx:Math.cos(a)*480,vy:Math.sin(a)*480,r:7,life:2.5,col:'#c9ced6',bolt:true,dmg:2});
           sfx(180,0.15,'square',0.05,-90);m.st='walk';m.cd=rand(2.2,3);}}
       else{const k=d>340?1:d<230?-0.9:0;vx=ux*m.spd*k+(-uy)*m.spd*0.35*Math.sin(m.t*0.8);vy=uy*m.spd*k+ux*m.spd*0.35*Math.sin(m.t*0.8);
@@ -1127,7 +1130,7 @@ function update(dt){
       if(Math.hypot(m.x-a.x,m.y-a.y)<m.r+4&&m.kind==='tslime'&&Math.random()<0.5){a.hitSet.add(m);ftext(m.x,m.y-m.r-12,'ABSORBED','#9fffa0');burst(a.x,a.y,'#6fe06a',6,100,3);dead=true;break;}
       if(Math.hypot(m.x-a.x,m.y-a.y)<m.r+4){a.hitSet.add(m);damage(m,a.dmg||stats.arrow,Math.atan2(a.vy,a.vx));
         if(a.heavy&&monsters.includes(m)){const ka=Math.atan2(a.vy,a.vx),kb=m.kind==='tslime'?0:m.type==='boss'?60:m.type==='ogre'?180:320;m.kx+=Math.cos(ka)*kb;m.ky+=Math.sin(ka)*kb;}
-        if(a.pierce--<=0){dead=true;break;}}
+        if((m.elite&&m.type==='ogre'&&diff==='extreme')||a.pierce--<=0){dead=true;break;}}
     }
     if(dead)arrows.splice(i,1);
   }
