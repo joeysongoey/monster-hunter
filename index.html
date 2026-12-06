@@ -333,10 +333,10 @@ const WEAPONS=[
   {id:'wwbow',slot:'rranged',who:'ranger',ic:'🏹',n:'Wildwood Bow',d:'2 base damage · 0.75s cooldown · comes with the Ranger',cost:0},
   {id:'sbow',slot:'rranged',who:'ranger',ic:'💠',n:'Spirit Bow',d:'3 base damage · 0.6s cooldown · arrows pierce +2 · Spirit Arrows fires 16',cost:4000},
   {id:'hollowstring',slot:'rranged',who:'ranger',ic:'🌀',n:'Hollow String',d:'4 base damage · 0.55s cooldown · arrows pierce +3 · Spirit Arrows fires 20',cost:7000},
-  {id:'trblade',slot:'rmelee',who:'ranger',ic:'<i class="shd"></i>',n:'Teraganium Blade',d:'10 base damage · 0.45s cooldown · huge crystal reach · the Teraganium Ranger set: also unlocks the Teraganium Bow',cost:10000,shards:5,pair:'trbow'},
-  {id:'trbow',slot:'rranged',who:'ranger',ic:'<i class="shd"></i>',n:'Teraganium Bow',d:'7 base damage · 0.45s cooldown · arrows pierce +4 · Spirit Arrows fires 24 · comes with the Teraganium Blade',cost:10000,shards:5,pair:'trblade'},
-  {id:'tgblade',slot:'melee',who:'hunter',ic:'<i class="shd"></i>',n:'Teraganium Greatsword',d:'10 base damage · 0.45s cooldown · huge crystal reach · the Teraganium Hunter set: also unlocks the Teraganium Crossbow',cost:10000,shards:5,pair:'tgxbow'},
-  {id:'tgxbow',slot:'ranged',who:'hunter',ic:'<i class="shd"></i>',n:'Teraganium Crossbow',d:'8 base damage · 0.5s cooldown · bolts pierce +3 · comes with the Teraganium Greatsword',cost:10000,shards:5,pair:'tgblade'},
+  {id:'trblade',slot:'rmelee',who:'ranger',ic:'<i class="shd"></i>',n:'Teraganium Blade',d:'8 base damage · 0.3s cooldown · lightning-fast crystal slashes · the Teraganium Ranger set: also unlocks the Teraganium Bow',cost:10000,shards:5,pair:'trbow'},
+  {id:'trbow',slot:'rranged',who:'ranger',ic:'<i class="shd"></i>',n:'Teraganium Bow',d:'6 base damage · 0.35s cooldown · rapid arrows that pierce +5 · Spirit Arrows fires 24 · comes with the Teraganium Blade',cost:10000,shards:5,pair:'trblade'},
+  {id:'tgblade',slot:'melee',who:'hunter',ic:'<i class="shd"></i>',n:'Teraganium Greatsword',d:'14 base damage · 0.6s cooldown · the biggest reach of any blade · the Teraganium Hunter set: also unlocks the Teraganium Crossbow',cost:10000,shards:5,pair:'tgxbow'},
+  {id:'tgxbow',slot:'ranged',who:'hunter',ic:'<i class="shd"></i>',n:'Teraganium Crossbow',d:'12 base damage · 0.75s cooldown · heavy bolts that knock monsters back · pierce +2 · comes with the Teraganium Greatsword',cost:10000,shards:5,pair:'tgblade'},
   {id:'sword',slot:'melee',ic:'🗡️',n:'Hunter\'s Sword',d:'2 base damage · 0.75s cooldown',cost:0},
   {id:'twin',slot:'melee',ic:'⚔️',n:'Twin Blades',d:'1 base damage · 0.3s cooldown · fast alternating swings',cost:2500},
   {id:'hammer',slot:'melee',ic:'🔨',n:'War Hammer',d:'5 base damage · 1.4s cooldown · wide smash that sends monsters flying',cost:3000},
@@ -451,9 +451,10 @@ function newGame(d,snap){
   if(WPN.ranged==='sbow'){stats.arrow=3;stats.rate=0.6;stats.pierce=2;}
   if(WPN.melee==='gloomfang'){stats.slash=6;CD.slash=0.5;stats.range=86;}
   if(WPN.ranged==='hollowstring'){stats.arrow=4;stats.rate=0.55;stats.pierce=3;}
-  if(WPN.melee==='trblade'||WPN.melee==='tgblade'){stats.slash=10;CD.slash=0.45;stats.range=WPN.melee==='trblade'?92:94;}
-  if(WPN.ranged==='trbow'){stats.arrow=7;stats.rate=0.45;stats.pierce=4;}
-  if(WPN.ranged==='tgxbow'){stats.arrow=8;stats.rate=0.5;stats.pierce=3;}
+  if(WPN.melee==='tgblade'){stats.slash=14;CD.slash=0.6;stats.range=104;}   // Hunter: slow, huge hits
+  if(WPN.melee==='trblade'){stats.slash=8;CD.slash=0.3;stats.range=88;}    // Ranger: fast slashes
+  if(WPN.ranged==='tgxbow'){stats.arrow=12;stats.rate=0.75;stats.pierce=2;}
+  if(WPN.ranged==='trbow'){stats.arrow=6;stats.rate=0.35;stats.pierce=5;}
   if(WPN.melee==='twin'){stats.slash=1;CD.slash=0.3;}
   if(WPN.melee==='hammer'){stats.slash=5;CD.slash=1.4;stats.range=92;}
   if(WPN.ranged==='alpha'){stats.arrow=3;stats.pierce=1;}
@@ -886,7 +887,7 @@ function fireVolley(a){
   P.face=a;P.bowT=0.7;
   const n=stats.multi,spread=0.13,hv=WPN.ranged==='heavy';
   for(let i=0;i<n;i++){const aa=a+(i-(n-1)/2)*spread;
-    const av=WPN.ranged==='alpha'?800:hv?720:640;arrows.push({x:P.x+Math.cos(aa)*18,y:P.y+Math.sin(aa)*18,vx:Math.cos(aa)*av,vy:Math.sin(aa)*av,life:1.1,pierce:stats.pierce,hitSet:new Set(),alpha:WPN.ranged==='alpha',heavy:hv,spirit:WPN.ranged==='sbow',hollow:WPN.ranged==='hollowstring',terra:WPN.ranged==='trbow'||WPN.ranged==='tgxbow'});}
+    const av=WPN.ranged==='alpha'?800:hv?720:640;arrows.push({x:P.x+Math.cos(aa)*18,y:P.y+Math.sin(aa)*18,vx:Math.cos(aa)*av,vy:Math.sin(aa)*av,life:1.1,pierce:stats.pierce,hitSet:new Set(),alpha:WPN.ranged==='alpha',heavy:hv,spirit:WPN.ranged==='sbow',hollow:WPN.ranged==='hollowstring',terra:WPN.ranged==='trbow'||WPN.ranged==='tgxbow',terraKb:WPN.ranged==='tgxbow'});}
   if(hv){sfx(260,0.1,'sawtooth',0.05,-160);shake=Math.max(shake,3);burst(P.x+Math.cos(a)*30,P.y+Math.sin(a)*30-10,'#ffd68a',5,160,3);}
   else sfx(900,0.06,'square',0.025,-500);
 }
@@ -1184,7 +1185,7 @@ function update(dt){
       if(m.spawn>0||a.hitSet.has(m))continue;
       if(Math.hypot(m.x-a.x,m.y-a.y)<m.r+4&&m.kind==='tslime'&&Math.random()<0.5){a.hitSet.add(m);ftext(m.x,m.y-m.r-12,'ABSORBED','#9fffa0');burst(a.x,a.y,'#6fe06a',6,100,3);dead=true;break;}
       if(Math.hypot(m.x-a.x,m.y-a.y)<m.r+4){a.hitSet.add(m);{let ad=a.dmg||stats.arrow;if(diff==='extreme')ad=Math.max(1,Math.round(ad*Math.max(0.75,1-0.05*(wave-1))));damage(m,ad,Math.atan2(a.vy,a.vx));}  // Extreme: arrows lose 5% damage per round, never below 75%
-        if(a.heavy&&monsters.includes(m)){const ka=Math.atan2(a.vy,a.vx),kb=kbm(m)*(m.type==='boss'?60:m.type==='ogre'?180:320);m.kx+=Math.cos(ka)*kb;m.ky+=Math.sin(ka)*kb;}
+        if((a.heavy||a.terraKb)&&monsters.includes(m)){const ka=Math.atan2(a.vy,a.vx),kb=kbm(m)*(m.type==='boss'?60:m.type==='ogre'?180:320);m.kx+=Math.cos(ka)*kb;m.ky+=Math.sin(ka)*kb;}
         if((m.elite&&m.type==='ogre'&&diff==='extreme')||a.pierce--<=0){dead=true;break;}}
     }
     if(dead)arrows.splice(i,1);
