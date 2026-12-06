@@ -431,6 +431,7 @@ const TKS=['tslime','tbat','talpha','togre'],TKN={tslime:'Teraganium Slime',tbat
 let nextTK='tslime',tox=[],tw=[];
 let abilQ=false,state='menu',hz=[],dark=0,rushKind=null,lastKind=null,nades=[],booms=[],waves=[],nadeQ=false,P,stats,monsters,arrows,shots,parts,pickups,texts,wave,score,shake,banner,bannerT,queue,spawnT,clearing,clearT,boss,kills;
 function newGame(d,snap){
+  try{fixPairs();}catch(e){}
   diff=d||'normal';runGems=0;
   P={x:WORLD/2,y:WORLD/2,r:15,hp:5,max:5,face:0,slashT:0,slashCd:0,shootCd:0,dashCd:0,dashT:0,bowT:0,haste:0,nade:false,nadeCd:0,dx:1,dy:0,inv:0,walk:0,moving:false};
   P.pois=0;P.poisT=1;tox=[];tw=[];
@@ -622,8 +623,15 @@ function refreshShop(){
     row.appendChild(bt);box.appendChild(row);}
 }
 function armHead(t){const h=document.createElement('p');h.className='small';h.style.cssText='text-align:left;margin:12px 2px 2px;font-weight:800;color:#ffd75e';h.textContent=t;return h;}
+// Teraganium sets always go together
+const SLOTPAIR={melee:'ranged',ranged:'melee',rmelee:'rranged',rranged:'rmelee'},SLOTDEF={melee:'sword',ranged:'bow',rmelee:'wwblade',rranged:'wwbow'};
+function equipW(w){SAVE.equip[w.slot]=w.id;const os=SLOTPAIR[w.slot];
+  if(w.pair){const pw=WEAPONS.find(x=>x.id===w.pair);if(pw&&SAVE.owned[pw.id])SAVE.equip[pw.slot]=pw.id;}
+  else{const cur=WEAPONS.find(x=>x.id===SAVE.equip[os]);if(cur&&cur.pair)SAVE.equip[os]=SLOTDEF[os];}}
+function fixPairs(){for(const sl of ['melee','rmelee']){const a=WEAPONS.find(x=>x.id===SAVE.equip[sl]),b=WEAPONS.find(x=>x.id===SAVE.equip[SLOTPAIR[sl]]);
+  if(a&&a.pair&&(!b||b.id!==a.pair))equipW(a);else if(b&&b.pair&&(!a||a.id!==b.pair))equipW(b);}}
 function refreshArmory(){
-  $('aGems').textContent=SAVE.gems;$('aShards').textContent=SAVE.shards|0;const box=$('arows');box.innerHTML='';
+  fixPairs();$('aGems').textContent=SAVE.gems;$('aShards').textContent=SAVE.shards|0;const box=$('arows');box.innerHTML='';
   box.appendChild(armHead('HUNTERS'));
   for(const hn of HUNTERS){const own=!!SAVE.hunters[hn.id],sel=SAVE.hunter===hn.id;
     const row=document.createElement('div');row.className='mrow';if(sel)row.style.borderColor='#5fffd0';
@@ -642,7 +650,7 @@ function refreshArmory(){
     row.innerHTML='<div class="ic">'+w.ic+'</div><div class="tx"><b>'+w.n+'</b>'+w.d+'<br><span class="small">'+(/melee/.test(w.slot)?(who==='ranger'?'Blade slot':'Sword slot'):(who==='ranger'?'Bow slot':'Crossbow slot'))+'</span></div>';
     const bt=document.createElement('button');bt.className='buy';
     if(eq){bt.textContent='EQUIPPED';bt.disabled=true;}
-    else if(own){bt.textContent='EQUIP';bt.onclick=()=>{SAVE.equip[w.slot]=w.id;save(true);audioOn();sfx(660,0.1,'triangle',0.04,200);refreshArmory();};}
+    else if(own){bt.textContent='EQUIP';bt.onclick=()=>{equipW(w);save(true);audioOn();sfx(660,0.1,'triangle',0.04,200);refreshArmory();};}
     else{const ns=w.shards|0;bt.innerHTML='💎 '+w.cost+(ns?'<br>+ <i class="shd"></i> '+ns:'');bt.disabled=SAVE.gems<w.cost||(SAVE.shards|0)<ns;
       bt.onclick=()=>{if(SAVE.gems<w.cost||(SAVE.shards|0)<ns||SAVE.owned[w.id])return;SAVE.gems-=w.cost;SAVE.shards-=ns;SAVE.owned[w.id]=true;SAVE.equip[w.slot]=w.id;
         if(w.pair){const pw=WEAPONS.find(x=>x.id===w.pair);if(pw){SAVE.owned[pw.id]=true;SAVE.equip[pw.slot]=pw.id;}}
