@@ -1134,7 +1134,7 @@ function update(dt){
     if(!dead)for(const m of monsters.slice()){
       if(m.spawn>0||a.hitSet.has(m))continue;
       if(Math.hypot(m.x-a.x,m.y-a.y)<m.r+4&&m.kind==='tslime'&&Math.random()<0.5){a.hitSet.add(m);ftext(m.x,m.y-m.r-12,'ABSORBED','#9fffa0');burst(a.x,a.y,'#6fe06a',6,100,3);dead=true;break;}
-      if(Math.hypot(m.x-a.x,m.y-a.y)<m.r+4){a.hitSet.add(m);{let ad=a.dmg||stats.arrow;if(diff==='extreme')ad=Math.max(1,Math.round(ad*Math.max(0.25,1-0.05*(wave-1))));damage(m,ad,Math.atan2(a.vy,a.vx));}  // Extreme: arrows lose 5% damage per round, down to 25%
+      if(Math.hypot(m.x-a.x,m.y-a.y)<m.r+4){a.hitSet.add(m);{let ad=a.dmg||stats.arrow;if(diff==='extreme')ad=Math.max(1,Math.round(ad*Math.max(0.75,1-0.05*(wave-1))));damage(m,ad,Math.atan2(a.vy,a.vx));}  // Extreme: arrows lose 5% damage per round, never below 75%
         if(a.heavy&&monsters.includes(m)){const ka=Math.atan2(a.vy,a.vx),kb=m.kind==='tslime'?0:m.type==='boss'?60:m.type==='ogre'?180:320;m.kx+=Math.cos(ka)*kb;m.ky+=Math.sin(ka)*kb;}
         if((m.elite&&m.type==='ogre'&&diff==='extreme')||a.pierce--<=0){dead=true;break;}}
     }
