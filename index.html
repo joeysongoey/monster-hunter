@@ -148,6 +148,20 @@ img.emo{width:1.15em;height:1.15em;vertical-align:-0.22em;display:inline-block;p
   <button class="btn ghost" id="setBack">← Back</button>
 </div></div>
 
+<div id="notes" style="position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;background:rgba(5,15,8,.82);padding:14px">
+<div style="max-width:440px;width:100%;max-height:88vh;overflow:auto;background:#16281a;border:3px solid #5fff9a;border-radius:18px;padding:16px 18px;color:#e6f5e2;font:15px/1.45 system-ui,sans-serif;box-shadow:0 0 30px rgba(95,255,154,.35)">
+<div style="text-align:center;font-weight:900;font-size:22px;color:#ffd75e">📜 What's New</div>
+<div style="text-align:center;font-size:13px;color:#9fd8a8;margin-bottom:8px">The Teraganium Update</div>
+<b style="color:#7dffb0">☠ Teraganium bosses</b><br>A random Teraganium boss (Slime, Bat, Alpha Slime or Ogre) replaces the Necromancer on every boss wave. Every attack charges for 1 second first, so watch for the <b style="color:#ffef5a">!</b><br>
+<b style="color:#7dffb0">☁ Poison clouds</b><br>Poison spit bursts into green gas clouds. Stay out of them!<br>
+<b style="color:#7dffb0">👹 Teraganium Ogre</b><br>8 new attacks: Club Throw, Crystal Quake, Charge &amp; Slam, Crystal Wall, Rage Roar, Boulder Toss, Shard Armour and Earthquake.<br>
+<b style="color:#7dffb0">🦇 Teraganium Bat</b><br>More health, Dive Bomb, a poison cloud trail, bigger infected swarms, and its screech makes every monster 70% stronger.<br>
+<b style="color:#7dffb0"><i class="shd"></i> Shards &amp; new gear</b><br>Teraganium bosses drop shards. Buy the Teraganium Hunter and Ranger sets in the Armory for 10,000 gems + 5 shards.<br>
+<b style="color:#7dffb0">☠️ Extreme is harder</b><br>More, faster, harder-hitting monsters, ogre squads, crossbow ogres that aim ahead, 500-health bosses, and arrows lose damage each round (down to 75%).<br>
+<b style="color:#7dffb0">✨ Also new</b><br>Gloomfang &amp; Hollow String, a masked Teraganium Ranger, and a new app icon.
+<div style="text-align:center;margin-top:12px"><button id="notesOk" class="btn" style="min-width:160px">LET'S HUNT!</button></div>
+<div style="text-align:center;font-size:12px;color:#7fa886;margin-top:6px">made by Dallas</div>
+</div></div>
 <div class="ov" id="armory"><div class="panel">
   <h2>⚔️ Armory</h2>
   <div class="stat"><span class="chip">💎 <b id="aGems">0</b> gems</span><span class="chip"><i class="shd"></i> <b id="aShards">0</b> shards</span></div>
@@ -636,6 +650,10 @@ function refreshArmory(){
     row.appendChild(bt);box.appendChild(row);}
 }
 $('armB').onclick=()=>{refreshArmory();showOv('armory');};
+// ---------- update notes ----------
+const NOTES_VER='teraganium-1';
+try{if(localStorage.getItem('mh_notes_seen')!==NOTES_VER)$('notes').style.display='flex';}catch(e){}
+$('notesOk').onclick=()=>{$('notes').style.display='none';try{localStorage.setItem('mh_notes_seen',NOTES_VER);}catch(e){}};
 // ---------- export / import codes ----------
 function ck(str){let h=0;for(let i=0;i<str.length;i++)h=(h*31+str.charCodeAt(i))>>>0;return (h%1679616).toString(36).padStart(4,'0');}
 function makeCode(){const b=btoa(unescape(encodeURIComponent(JSON.stringify(SAVE))));return 'HWH1-'+b+'-'+ck(b);}
