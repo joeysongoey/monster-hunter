@@ -1822,6 +1822,12 @@ function loop(now){
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
+const BUILD='20261208072955';
+(function(){if(!/github\.io$/.test(location.hostname))return;let busy=false,pend=null;
+  function go(v){if(state==='play'||state==='pause'){pend=v;return;}location.replace(location.pathname+'?v='+v);}
+  async function chk(){if(busy)return;busy=true;try{const r=await fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]>BUILD)go(m[1]);}catch(e){}busy=false;}
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk();});window.addEventListener('focus',chk);
+  setInterval(()=>{if(pend&&state!=='play'&&state!=='pause')go(pend);},2000);setInterval(chk,300000);chk();})();
 })();
 </script>
 </body>
