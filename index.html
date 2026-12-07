@@ -426,7 +426,7 @@ const DEF={
   slime:  {hp:3, spd:70, r:16,dmg:1,pts:10},
   bat:    {hp:2, spd:155,r:12,dmg:1,pts:15},
   spitter:{hp:4, spd:85, r:15,dmg:1,pts:25},
-  ogre:   {hp:12,spd:52, r:26,dmg:2,pts:40},
+  ogre:   {hp:12,spd:53, r:26,dmg:2,pts:40},
   boss:   {hp:80,spd:58, r:46,dmg:2,pts:300},
   rboss:  {hp:100,spd:50,r:48,dmg:2,pts:400},
   root:   {hp:3,spd:95,r:13,dmg:1,pts:5},
@@ -1822,7 +1822,7 @@ function loop(now){
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
-const BUILD='20261208072955';
+const BUILD='20261208075447';
 (function(){if(!/github\.io$/.test(location.hostname))return;let busy=false,pend=null;
   function go(v){if(state==='play'||state==='pause'){pend=v;return;}location.replace(location.pathname+'?v='+v);}
   async function chk(){if(busy)return;busy=true;try{const r=await fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]>BUILD)go(m[1]);}catch(e){}busy=false;}
