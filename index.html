@@ -156,7 +156,7 @@ img.emo{width:1.15em;height:1.15em;vertical-align:-0.22em;display:inline-block;p
 <div style="text-align:center;font-size:13px;color:#ff6a6a;margin-bottom:8px">Curse of the Ascended</div>
 <b style="color:#ff6a8a">👁️ Nightmare mode</b><br>Reach wave 20 on Extreme to unlock it. 6× monster health, elites from wave 5, gems ×5.<br>
 <b style="color:#ff6a8a">❤️ One Heart &amp; 💀 Hardcore</b><br>New challenge switches on the difficulty screen: 1 heart for ×3 gems, or lose your gems if you die.<br>
-<b style="color:#ff6a8a">☠️ Extreme &amp; Nightmare got nastier</b><br>Shielded slimes (hit them from behind), exploding bats, healer spitters, monster packs that surround you, monsters that revive, Teraganium Elite mini-bosses every 3 waves, double bosses from wave 20, bosses that ENRAGE after 60 seconds, drifting Teraganium storms, dashing costs ¼ heart and only 2 upgrade cards.<br>
+<b style="color:#ff6a8a">☠️ Extreme &amp; Nightmare got nastier</b><br>Shielded slimes in Nightmare (hit them from behind), exploding bats, healer spitters, monster packs that surround you, monsters that revive, Teraganium Elite mini-bosses every 3 waves, double bosses from wave 20, bosses that ENRAGE after 60 seconds, drifting Teraganium storms, dashing costs ¼ heart and only 2 upgrade cards.<br>
 <b style="color:#ff6a8a">🛡️ Also new</b><br>Teraganium Hunter &amp; Ranger sets have their own stats and always go together, the Ogre boss has 8 new attacks, and a brand-new logo.
 <div style="text-align:center;margin-top:12px"><button id="notesOk" class="btn" style="min-width:160px">LET'S HUNT!</button></div>
 <div style="text-align:center;font-size:12px;color:#7fa886;margin-top:6px">made by Dallas</div>
@@ -534,7 +534,7 @@ function spawnMonster(type,x,y,regular,summon){
   if(type==='rboss')m.hp=m.max=100+60*(wave-1);
   if(type==='boss'&&m.kind&&HX())m.hp=m.max=Math.round(500*(1+(wave/5-1)*0.6));
   if(type==='boss'&&m.kind==='tbat')m.hp=m.max=Math.round(m.max*1.5);  // the bat gets 50% more health  // Teraganium bosses on Extreme: 500 health at wave 5  // boss rush: 100 health, +60 every round
-  if(HX()&&type==='slime'&&Math.random()<0.25){m.sh2=true;m.fa=Math.atan2(P.y-y,P.x-x);}
+  if(diff==='nightmare'&&type==='slime'&&Math.random()<0.25){m.sh2=true;m.fa=Math.atan2(P.y-y,P.x-x);}
   if(HX()&&type==='spitter'&&Math.random()<0.3)m.healer=true;
   if(diff==='nightmare'&&type!=='boss'&&type!=='rboss')m.spd*=1.1;
   if(HX()&&type!=='boss'&&type!=='rboss'){m.spd*=1.2;if(wave>=10)m.dmg+=1;}  // Extreme: 20% faster, +1 damage from wave 10
