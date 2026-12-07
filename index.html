@@ -156,7 +156,7 @@ img.emo{width:1.15em;height:1.15em;vertical-align:-0.22em;display:inline-block;p
 <div style="text-align:center;font-size:13px;color:#ff6a6a;margin-bottom:8px">Curse of the Ascended</div>
 <b style="color:#ff6a8a">👁️ Nightmare mode</b><br>Reach wave 20 on Extreme to unlock it. 6× monster health, elites from wave 5, thick fog, gems ×5.<br>
 <b style="color:#ff6a8a">❤️ One Heart &amp; 💀 Hardcore</b><br>New challenge switches on the difficulty screen: 1 heart for ×3 gems, or lose your gems if you die.<br>
-<b style="color:#ff6a8a">☠️ Extreme &amp; Nightmare got nastier</b><br>Shielded slimes (hit them from behind), exploding bats, healer spitters, monster packs that surround you, monsters that revive, Teraganium Elite mini-bosses every 3 waves, double bosses from wave 20, bosses that ENRAGE after 60 seconds, night waves every 7th wave, drifting Teraganium storms, dashing costs ¼ heart and only 2 upgrade cards.<br>
+<b style="color:#ff6a8a">☠️ Extreme &amp; Nightmare got nastier</b><br>Shielded slimes (hit them from behind), exploding bats, healer spitters, monster packs that surround you, monsters that revive, Teraganium Elite mini-bosses every 3 waves, double bosses from wave 20, bosses that ENRAGE after 60 seconds, drifting Teraganium storms, dashing costs ¼ heart and only 2 upgrade cards.<br>
 <b style="color:#ff6a8a">🛡️ Also new</b><br>Teraganium Hunter &amp; Ranger sets have their own stats and always go together, the Ogre boss has 8 new attacks, and a brand-new logo.
 <div style="text-align:center;margin-top:12px"><button id="notesOk" class="btn" style="min-width:160px">LET'S HUNT!</button></div>
 <div style="text-align:center;font-size:12px;color:#7fa886;margin-top:6px">made by Dallas</div>
@@ -1697,7 +1697,7 @@ function render(){
   if(dark>0&&P){const k=Math.min(1,dark/0.6,(4-dark)/0.4+0.2),px=VW/2+(P.x-camX)*ZOOM,py=VH/2+(P.y-camY)*ZOOM,rr=140*ZOOM;
     const g=ctx.createRadialGradient(px,py,rr*0.35,px,py,rr*1.6);g.addColorStop(0,'rgba(5,0,15,0)');g.addColorStop(1,'rgba(5,0,15,'+(0.93*Math.min(1,k))+')');
     ctx.fillStyle=g;ctx.fillRect(0,0,VW,VH);}
-  {const night=HX()&&wave%7===0&&state!=='upgrade',fog=diff==='nightmare';
+  {const night=false,fog=diff==='nightmare';  // night waves removed
    if((night||fog)&&P){const px=VW/2+(P.x-camX)*ZOOM,py=VH/2+(P.y-camY)*ZOOM,rr=(fog?(night?150:190):300)*ZOOM;
      const g=ctx.createRadialGradient(px,py,rr*0.45,px,py,rr*1.15);g.addColorStop(0,'rgba(4,8,6,0)');g.addColorStop(1,fog?'rgba(8,14,10,.96)':'rgba(2,2,12,.88)');ctx.fillStyle=g;ctx.fillRect(0,0,VW,VH);
      for(const m of monsters){const ex=VW/2+(m.x-camX)*ZOOM,ey=VH/2+(m.y-camY)*ZOOM-m.r*0.4*ZOOM;if(ex<-20||ey<-20||ex>VW+20||ey>VH+20)continue;if(Math.hypot(ex-px,ey-py)<rr*0.6)continue;
